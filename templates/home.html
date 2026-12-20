@@ -3,162 +3,286 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Homepage</title>
+    <title>Student home | Engineering Seat Allocator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        /* General styles */
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            height: 100vh; /* Full viewport height */
-            flex-direction: column;
+        :root {
+            --paper: #f4f6f9;
+            --sheet: #ffffff;
+            --ink: #0e2238;
+            --ink-2: #4a5b70;
+            --line: #d5dce6;
+            --blue: #1f4fd8;
+            --done: #0f766e;
+            --now: #e8590c;
+            --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+            --body: 'Public Sans', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
         }
-        .container {
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 20px;
-            flex-grow: 1;
-        }
-        h1 {
-            color: #333;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        p {
-            font-size: 16px;
-            line-height: 1.5;
-            text-align: center;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--body); background: var(--paper); color: var(--ink); line-height: 1.5; min-height: 100vh; display: grid; grid-template-columns: 264px 1fr; }
+        a { color: inherit; text-decoration: none; }
+        a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-        /* Navigation styles */
-        nav {
-            background-color: #333;
-            color: #fff;
-            padding: 10px;
-            text-align: center;
-        }
-        nav a {
-            color: #fff;
-            text-decoration: none;
-            margin: 0 10px;
-            transition: color 0.3s ease;
-            display: inline-block;
-        }
-        nav a:hover {
-            color: #ffd700;
-        }
+        /* Sidebar */
+        aside { background: var(--ink); color: #c4d0e0; padding: 28px 0 24px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+        .brand { font-family: var(--display); font-weight: 800; font-size: 20px; line-height: 1.15; color: #fff; padding: 0 28px 24px; letter-spacing: -.2px; }
+        .brand small { display: block; font-family: var(--body); font-weight: 400; font-size: 12.5px; color: #8fa3bd; margin-top: 6px; letter-spacing: 0; }
+        .group { padding: 10px 0; }
+        .group h2 { font-size: 12.5px; font-weight: 500; color: #7f93ae; padding: 0 28px 6px; }
+        aside nav a { display: block; padding: 8px 28px; font-size: 14.5px; border-left: 3px solid transparent; transition: background .15s, color .15s; }
+        aside nav a:hover { background: rgba(255,255,255,.06); color: #fff; }
+        aside nav a.current { color: #fff; font-weight: 600; border-left-color: var(--now); background: rgba(255,255,255,.07); }
+        .out { margin: auto 28px 0; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.14); }
+        .out a { display: inline-block; font-size: 14.5px; color: #fff; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.4); }
+        .out a:hover { border-bottom-color: #fff; }
 
-        /* Main content styles */
-        .main-content {
-            display: flex;
-            flex: 1;
-            overflow: hidden;
+        /* Header: drafting grid */
+        .head {
+            padding: 48px 56px 40px;
+            background-color: var(--paper);
+            background-image:
+                linear-gradient(to right, rgba(31,79,216,.07) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(31,79,216,.07) 1px, transparent 1px);
+            background-size: 32px 32px;
+            border-bottom: 1px solid var(--line);
+            display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap;
         }
+        .who { display: flex; align-items: center; gap: 28px; }
+        .photo { width: 112px; height: 140px; flex: none; object-fit: cover; border: 1px solid var(--line); outline: 4px solid #fff; background: #e8edf3; box-shadow: 0 0 0 5px rgba(31,79,216,.14); }
+        .photo.blank { display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 36px; color: var(--ink-2); }
+        .who h1 { font-family: var(--display); font-weight: 800; font-size: clamp(32px, 4vw, 48px); letter-spacing: -1px; line-height: 1.05; }
+        .who p { margin-top: 10px; color: var(--ink-2); font-size: 15px; }
+        .who .ok { color: var(--done); font-weight: 600; }
+        .rank { text-align: right; }
+        .rank .n { font-family: var(--display); font-weight: 800; font-size: clamp(64px, 9vw, 112px); line-height: .9; letter-spacing: -4px; color: var(--ink); }
+        .rank .n.none { font-size: 22px; letter-spacing: -.3px; color: var(--ink-2); line-height: 1.2; font-weight: 700; }
+        .rank p { margin-top: 8px; font-size: 14px; color: var(--ink-2); }
 
-        /* Sidebar styles */
-        .sidebar {
-            width: 250px;
-            background-color: #E0D6C3; /#D4C5AA; / New color */
-            color: #fff;
-            padding: 20px;
-            box-sizing: border-box;
-            overflow-y: auto;
-        }
-        .sidebar h2 {
-            text-align: center;
-            color: #fff;
-            margin-bottom: 20px;
-            font-size: 24px;
-        }
-        .step {
-            padding: 15px;
-            margin-bottom: 15px;
-            text-align: center;
-            border-radius: 8px;
-            border: 2px solid #FFFFFF; /* New border color */
-            transition: background-color 0.3s ease, border-color 0.3s ease;
-            cursor: pointer;
-        }
-        .step:hover {
-            background-color: #2980b9;
-        }
+        main { padding: 40px 56px 64px; }
+        .layout { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(320px, 1fr); gap: 40px; align-items: start; }
+        .choices { margin-top: 28px; background: var(--sheet); border: 1px solid var(--line); padding: 26px 28px; }
+        .choices header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 8px; }
+        .choices h3 { font-family: var(--display); font-size: 18px; font-weight: 700; }
+        .choices header a { color: var(--blue); font-weight: 600; font-size: 14.5px; border-bottom: 1px solid currentColor; }
+        .choices table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+        .choices td { padding: 11px 0; border-top: 1px solid var(--line); vertical-align: top; }
+        .choices td:first-child { width: 44px; font-family: var(--display); font-weight: 700; color: var(--ink-2); }
+        .choices td small { display: block; color: var(--ink-2); font-size: 13px; }
+        .choices .empty { color: var(--ink-2); font-size: 14.5px; padding-top: 6px; }
+        .side { display: grid; gap: 28px; }
+        .snap { margin-top: 28px; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--sheet); border: 1px solid var(--line); }
+        .snap div { padding: 18px 22px; border-left: 1px solid var(--line); }
+        .snap div:first-child { border-left: 0; }
+        .snap strong { display: block; font-family: var(--display); font-size: 30px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; }
+        .snap span { font-size: 13.5px; color: var(--ink-2); }
+        section + section { margin-top: 44px; }
+        h2.t { font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: -.3px; margin-bottom: 20px; }
 
-        /* Fancy Scrollbar */
-        .sidebar::-webkit-scrollbar {
-            width: 10px;
+        /* Journey track */
+        .track { list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); position: relative; }
+        .track::before, .track::after { content: ''; position: absolute; top: 13px; left: calc(100% / 12); height: 2px; }
+        .track::before { right: calc(100% / 12); background: var(--line); }
+        .track::after { background: var(--done); width: var(--fill, 0%); transform-origin: left; animation: draw .9s ease-out both; }
+        @keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        .track li { position: relative; text-align: center; padding: 0 8px; }
+        .node { width: 28px; height: 28px; border-radius: 50%; margin: 0 auto; background: var(--paper); border: 2px solid var(--line); position: relative; z-index: 1; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+        .track li.completed .node { background: var(--done); border-color: var(--done); color: #fff; }
+        .track li.in-progress .node { background: #fff; border-color: var(--now); color: var(--now); box-shadow: 0 0 0 5px rgba(232,89,12,.16); }
+        .track b { display: block; margin-top: 12px; font-size: 14px; font-weight: 600; line-height: 1.3; }
+        .track span.st { display: block; margin-top: 3px; font-size: 12.5px; color: var(--ink-2); }
+        .track li.in-progress span.st { color: var(--now); font-weight: 600; }
+        .track li.completed span.st { color: var(--done); }
+
+        /* Next step */
+        .next { margin-top: 36px; background: var(--sheet); border: 1px solid var(--line); border-left: 4px solid var(--now); padding: 22px 26px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+        .next h3 { font-family: var(--display); font-size: 18px; font-weight: 700; }
+        .next p { color: var(--ink-2); font-size: 14.5px; margin-top: 2px; }
+        .btn { display: inline-block; background: var(--now); color: #fff; font-weight: 600; font-size: 14.5px; padding: 11px 22px; border-radius: 4px; transition: background .15s; }
+        .btn:hover { background: #c94a06; }
+
+        /* Detail panels */
+        .panel { background: var(--sheet); border: 1px solid var(--line); padding: 26px 28px; }
+        .panel h3 { font-family: var(--display); font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+        .seat .college { font-family: var(--display); font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -.3px; }
+        .seat .course { color: var(--ink-2); margin-top: 6px; }
+        .seat .wait { color: var(--ink-2); font-size: 14.5px; }
+        .seat .wait strong { color: var(--ink); display: block; font-family: var(--display); font-size: 22px; margin-bottom: 4px; }
+        .seat .link { display: inline-block; margin-top: 18px; color: var(--blue); font-weight: 600; font-size: 14.5px; border-bottom: 1px solid currentColor; }
+
+        .bars { list-style: none; }
+        .bars li { display: grid; grid-template-columns: 90px 1fr 84px; align-items: center; gap: 12px; font-size: 14.5px; padding: 7px 0; }
+        .bars .bar { height: 8px; background: #e8edf3; position: relative; }
+        .bars .bar i { position: absolute; inset: 0 auto 0 0; background: var(--blue); }
+        .bars li.cut .bar i { background: var(--ink); }
+        .bars li.cut { margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--line); font-weight: 600; }
+        .bars em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
+
+        @media (prefers-reduced-motion: reduce) { .track::after { animation: none; } }
+
+        @media (max-width: 1280px) {
+            .layout { grid-template-columns: 1fr; }
+            .side { grid-template-columns: 1fr 1fr; }
         }
-        .sidebar::-webkit-scrollbar-thumb {
-            background: #bdc3c7;
-            border-radius: 5px;
-        }
-        .sidebar::-webkit-scrollbar-thumb:hover {
-            background: #95a5a6;
+        @media (max-width: 900px) {
+            body { grid-template-columns: 1fr; }
+            aside { position: static; height: auto; padding: 18px 0 0; }
+            .brand { padding: 0 20px 12px; }
+            aside nav { display: flex; flex-wrap: nowrap; overflow-x: auto; padding: 0 12px; border-top: 1px solid rgba(255,255,255,.12); }
+            .group { display: flex; padding: 0; }
+            .group h2 { display: none; }
+            aside nav a { white-space: nowrap; padding: 12px 12px; border-left: 0; border-bottom: 3px solid transparent; }
+            aside nav a.current { border-bottom-color: var(--now); }
+            .out { margin: 0; padding: 10px 20px; border-top: 1px solid rgba(255,255,255,.12); }
+            .head, main { padding-left: 20px; padding-right: 20px; }
+            .rank { text-align: left; }
+            .photo { width: 84px; height: 105px; }
+            .who { gap: 18px; }
+            .track { grid-template-columns: 1fr; gap: 0; }
+            .track::before, .track::after { display: none; }
+            .track li { text-align: left; display: grid; grid-template-columns: 28px 1fr; column-gap: 14px; padding: 0 0 20px; }
+            .track b { margin-top: 2px; }
+            .track span.st { grid-column: 2; margin-top: 0; }
+            .node { margin: 0; grid-row: span 2; }
+            .side { grid-template-columns: 1fr; }
+            .snap { grid-template-columns: 1fr 1fr; }
+            .snap div:nth-child(3) { border-left: 0; }
+            .snap div:nth-child(n+3) { border-top: 1px solid var(--line); }
         }
     </style>
 </head>
 <body>
-  <nav>
-    <a href="{% url 'home' %}">Home</a>
-    <a href="{% url 'user_profile' %}">User Profile</a>
-    <a href="{% url 'view_crl' %}">Common Rank List</a>
-    <a href="{% url 'view_sm' %}">Seat Matrix</a>
-    <a href="{% url 'choice' %}">Choice Filling</a>
-    <a href="{% url 'view_allotment_stud' %}">Allotment Order</a>
-    <a href="{% url 'view_manual' %}">Manual</a>
-    <a href="{% url 'college_list' %}">Institutes</a>
-    <a href="{% url 'prev_allotment' %}">Previous Counselling Allotment</a>
-    <a href="{% url 'curr_allotment' %}">Current Counselling Allotment</a>
-    <a href="{% url 'logout_stud' %}">Log-out</a>
-  </nav>
+    <aside>
+        <div class="brand">Engineering Seat Allocator<small>Student portal</small></div>
+        <nav aria-label="Main">
+            <div class="group">
+                <a class="current" href="{% url 'home' %}" aria-current="page">Home</a>
+            </div>
+            <div class="group">
+                <h2>Counselling</h2>
+                <a href="{% url 'view_crl' %}">Common Rank List</a>
+                <a href="{% url 'view_sm' %}">Seat Matrix</a>
+                <a href="{% url 'choice' %}">Choice Filling</a>
+                <a href="{% url 'view_allotment_stud' %}">Allotment Order</a>
+            </div>
+            <div class="group">
+                <h2>Explore</h2>
+                <a href="{% url 'college_list' %}">Institutes</a>
+                <a href="{% url 'prev_allotment' %}">Previous Counselling Allotment</a>
+                <a href="{% url 'curr_allotment' %}">Current Counselling Allotment</a>
+            </div>
+            <div class="group">
+                <h2>Account</h2>
+                <a href="{% url 'user_profile' %}">User Profile</a>
+                <a href="{% url 'view_manual' %}">Manual</a>
+            </div>
+        </nav>
+        <div class="out"><a href="{% url 'logout_stud' %}">Log-out</a></div>
+    </aside>
 
-    <div class="main-content">
-        <div class="sidebar">
-            <h2>Steps</h2>
-            <div class="step" id="registration">Registration</div>
-            <div class="step" id="common-rank-list">Publication of Common Rank List</div>
-            <div class="step" id="seat-matrix">Publication of Seat Matrix</div>
-            <div class="step" id="choice-filling">Choice Filling</div>
-            <div class="step" id="seat-allotment">Seat Allotment</div>
-            <div class="step" id="admission">Admission to the College</div>
-        </div>
-        <div class="container">
-            <h1>Welcome to Engineering Seat Allocator</h1>
-            <p>This is a student project. Start exploring the options from the navigation above.</p>
-        </div>
+    <div>
+        <header class="head">
+            <div class="who">
+                <div>
+                    <h1>{{ student.Name }}</h1>
+                    <p>Student ID {{ student.Student_ID }} &nbsp;|&nbsp; {% if student.Allow_Login %}<span class="ok">Documents verified</span>{% else %}Documents pending verification{% endif %}</p>
+                </div>
+                {% if student.Passport_Photo %}
+                    <img class="photo" src="{{ student.Passport_Photo.url }}" alt="Photo of {{ student.Name }}">
+                {% else %}
+                    <div class="photo blank" aria-hidden="true">{{ student.Name|slice:":1" }}</div>
+                {% endif %}
+            </div>
+            <div class="rank">
+                {% if student.Rank %}
+                    <div class="n" aria-label="Common rank {{ student.Rank }}">{{ student.Rank }}</div>
+                    <p>Common rank{% if total %} of {{ total }} verified students{% endif %}</p>
+                {% else %}
+                    <div class="n none">Rank not published yet</div>
+                    <p>It appears here once the rank list is generated</p>
+                {% endif %}
+            </div>
+        </header>
+
+        <main>
+          <div class="layout">
+            <section aria-label="Counselling progress">
+                <h2 class="t">Where you are in counselling</h2>
+                <ol class="track" style="--fill: {{ fill }}%">
+                    <li class="{{ step_status.registration }}"><span class="node">1</span><b>Registration</b><span class="st">{% if step_status.registration == 'completed' %}Done{% elif step_status.registration == 'in-progress' %}Open now{% else %}Not started{% endif %}</span></li>
+                    <li class="{{ step_status.commonRankList }}"><span class="node">2</span><b>Common rank list</b><span class="st">{% if step_status.commonRankList == 'completed' %}Published{% elif step_status.commonRankList == 'in-progress' %}Open now{% else %}Not started{% endif %}</span></li>
+                    <li class="{{ step_status.seatMatrix }}"><span class="node">3</span><b>Seat matrix</b><span class="st">{% if step_status.seatMatrix == 'completed' %}Published{% elif step_status.seatMatrix == 'in-progress' %}Open now{% else %}Not started{% endif %}</span></li>
+                    <li class="{{ step_status.choiceFilling }}"><span class="node">4</span><b>Choice filling</b><span class="st">{% if step_status.choiceFilling == 'completed' %}Closed{% elif step_status.choiceFilling == 'in-progress' %}Open now{% else %}Not started{% endif %}</span></li>
+                    <li class="{{ step_status.seatAllotment }}"><span class="node">5</span><b>Seat allotment</b><span class="st">{% if step_status.seatAllotment == 'completed' %}Published{% elif step_status.seatAllotment == 'in-progress' %}Open now{% else %}Not started{% endif %}</span></li>
+                    <li class="{{ step_status.admission }}"><span class="node">6</span><b>Admission</b><span class="st">{% if step_status.admission == 'completed' %}Report to college{% elif step_status.admission == 'in-progress' %}Open now{% else %}Not started{% endif %}</span></li>
+                </ol>
+
+                <div class="next">
+                    {% if step_status.choiceFilling == 'in-progress' %}
+                        <div><h3>Fill your choices</h3><p>Choice filling is open. List your preferred colleges and programmes in order.</p></div>
+                        <a class="btn" href="{% url 'choice' %}">Fill choices</a>
+                    {% elif step_status.seatAllotment == 'completed' %}
+                        <div><h3>Your allotment is out</h3><p>See your seat and accept it or move up.</p></div>
+                        <a class="btn" href="{% url 'view_allotment_stud' %}">View allotment order</a>
+                    {% elif step_status.registration == 'in-progress' %}
+                        <div><h3>Registration is open</h3><p>Check that the details on your profile are correct.</p></div>
+                        <a class="btn" href="{% url 'user_profile' %}">View profile</a>
+                    {% else %}
+                        <div><h3>Nothing to do right now</h3><p>The next stage will open soon. Read the manual while you wait.</p></div>
+                        <a class="btn" href="{% url 'view_manual' %}">Read the manual</a>
+                    {% endif %}
+                </div>
+
+                {% if snapshot.programmes %}
+                <div class="snap" aria-label="Counselling at a glance">
+                    <div><strong>{{ snapshot.colleges }}</strong><span>Colleges</span></div>
+                    <div><strong>{{ snapshot.programmes }}</strong><span>Programmes</span></div>
+                    <div><strong>{{ snapshot.seats }}</strong><span>Seats open</span></div>
+                    <div><strong>{{ total }}</strong><span>Students ranked</span></div>
+                </div>
+                {% endif %}
+
+                <div class="choices">
+                    <header>
+                        <h3>Your choices{% if choice_total %} <span style="font-weight:500;color:var(--ink-2);font-size:15px">({{ choice_total }} saved)</span>{% endif %}</h3>
+                        <a href="{% url 'choice' %}">{% if choice_total %}Review choices{% else %}Choice filling{% endif %}</a>
+                    </header>
+                    {% if choice_total %}
+                    <table>
+                        {% for c in choice_top %}
+                        <tr><td>{{ c.Choice_Number }}</td><td>{{ c.College }}<small>{{ c.Program }}</small></td></tr>
+                        {% endfor %}
+                    </table>
+                    {% else %}
+                    <p class="empty">You have not saved any choices yet. They are listed here in order once you submit them.</p>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="side">
+                <div class="panel seat">
+                    <h3>Your seat</h3>
+                    {% if step_status.seatAllotment == 'completed' %}
+                        <div class="college">{{ student.Allotted_College }}</div>
+                        {% if student.Allotted_Course != student.Allotted_College %}<div class="course">{{ student.Allotted_Course }}</div>{% endif %}
+                        <a class="link" href="{% url 'view_allotment_stud' %}">Open allotment order</a>
+                    {% else %}
+                        <p class="wait"><strong>Not allotted yet</strong>Your college and course appear here once seat allotment is published.</p>
+                    {% endif %}
+                </div>
+                <div class="panel">
+                    <h3>Your marks</h3>
+                    <ul class="bars">
+                        <li><span>Maths</span><span class="bar"><i style="width: {% widthratio student.Maths_Marks 100 100 %}%"></i></span><em>{{ student.Maths_Marks|floatformat:"-2" }}</em></li>
+                        <li><span>Physics</span><span class="bar"><i style="width: {% widthratio student.Physics_Marks 100 100 %}%"></i></span><em>{{ student.Physics_Marks|floatformat:"-2" }}</em></li>
+                        <li><span>Chemistry</span><span class="bar"><i style="width: {% widthratio student.Chemistry_Marks 100 100 %}%"></i></span><em>{{ student.Chemistry_Marks|floatformat:"-2" }}</em></li>
+                        <li class="cut"><span>Cut-off</span><span class="bar"><i style="width: {% widthratio student.Cut_Off_Marks 200 100 %}%"></i></span><em>{{ student.Cut_Off_Marks|floatformat:"-2" }} / 200</em></li>
+                    </ul>
+                </div>
+            </section>
+          </div>
+        </main>
     </div>
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const data = {{ step_status|safe }};
-            updateStepColors(data);
-        });
-
-        function updateStepColors(data) {
-            const steps = {
-                registration: document.getElementById('registration'),
-                commonRankList: document.getElementById('common-rank-list'),
-                seatMatrix: document.getElementById('seat-matrix'),
-                choiceFilling: document.getElementById('choice-filling'),
-                seatAllotment: document.getElementById('seat-allotment'),
-                admission: document.getElementById('admission')
-            };
-
-            for (const [step, status] of Object.entries(data)) {
-                if (status === 'completed') {
-                    steps[step].style.backgroundColor = 'green';
-                    steps[step].style.borderColor = 'darkgreen';
-                    steps[step].style.color = 'white';
-                } else if (status === 'in-progress') {
-                    steps[step].style.backgroundColor = 'orange';
-                    steps[step].style.borderColor = 'darkorange';
-                    steps[step].style.color = 'white';
-                } else {
-                    steps[step].style.backgroundColor = 'red';
-                    steps[step].style.borderColor = 'darkred';
-                    steps[step].style.color = 'white';
-                }
-            }
-        }
-    </script>
 </body>
 </html>

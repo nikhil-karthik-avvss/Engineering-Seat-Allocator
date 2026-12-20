@@ -1,6 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from pages.models import Student, SeatMatrix, Set, RankList, Institute, ChoiceListTable, image, Previous
 from datetime import date
+from django.db.models import Sum, Count
 import json
 from decimal import Decimal
 from django.http import JsonResponse, HttpResponse
@@ -97,7 +98,13 @@ def home(request):
         data['admission']='completed'
     
     request.session['step_status'] = data
-    return render(request,'home.html',{'step_status': data})
+    # Journey track fill: reaches the node after the last completed stage (capped at the final node)
+    order = ['registration', 'commonRankList', 'seatMatrix', 'choiceFilling', 'seatAllotment', 'admission']
+    done = sum(1 for k in order if data[k] == 'completed')
+    fill = 100 * min(done, 5) / 6
+    sm = SeatMatrix.objects.aggregate(colleges=Count('College_ID', distinct=True), programmes=Count('id'), seats=Sum('Seats_Available'))
+    my_choices = ChoiceListTable.objects.filter(Student_ID=student.Student_ID).order_by('Choice_Number')
+    return render(request,'home.html',{'choice_total': my_choices.count(), 'choice_top': my_choices[:5], 'snapshot': sm, 'step_status': data, 'student': student, 'total': RankList.objects.count(), 'fill': round(fill, 1)})
 
 @student_required
 def user_profile(request):
