@@ -113,11 +113,22 @@ def user_profile(request):
 @student_required
 def view_sm(request):
     setv = Set.objects.first()
-    print(setv.Allow_SM)
     if(setv.Allow_SM == 0):
         return render(request,'deny_sm_stud.html')
-    all_records = SeatMatrix.objects.all()
-    return render(request,'view_seat_matric_stud.html',{'colleges':all_records})
+    # Group the seat matrix by college, with a seat total for each
+    colleges = {}
+    for row in SeatMatrix.objects.order_by('College_Name', 'Program'):
+        c = colleges.setdefault(row.College_ID, {'id': row.College_ID, 'name': row.College_Name, 'programs': [], 'seats': 0})
+        c['programs'].append(row)
+        c['seats'] += row.Seats_Available
+    groups = sorted(colleges.values(), key=lambda c: c['name'])
+    summary = {
+        'colleges': len(groups),
+        'programmes': sum(len(c['programs']) for c in groups),
+        'seats': sum(c['seats'] for c in groups),
+        'max_seats': max((r.Seats_Available for c in groups for r in c['programs']), default=0),
+    }
+    return render(request,'view_seat_matric_stud.html',{'groups': groups, 'summary': summary})
 
 @student_required
 def view_crl(request):
