@@ -21,44 +21,9 @@ def student_required(view):
         return view(request, *args, **kwargs)
     return wrapper
 
-def file_url(field):
-    return field.url if field else ''
-
 @student_required
 def home(request):
-    '''uname = request.POST['uname']
-    pasw = request.POST['pasw']'''
-    my_date = date.today()
-    uname = request.session.get('uname')
-    def decimal_to_str(decimal_obj):
-        return str(decimal_obj) if isinstance(decimal_obj, Decimal) else decimal_obj
-    student = get_object_or_404(Student, Student_ID=uname)
-    request.session['uname'] = student.Student_ID
-    request.session['email'] = student.Email_ID
-    request.session['pasw'] = student.Password
-    request.session['name'] = student.Name
-    request.session['dob'] = student.DOB.isoformat()
-    request.session['address'] = student.Address
-    request.session['fname'] = student.Fathers_Name
-    request.session['mname'] = student.Mothers_Name
-    request.session['aadhar'] = file_url(student.Aadhar_Card)
-    request.session['sch12'] = student.School_Name12th
-    request.session['brd12'] = student.Board_12th
-    request.session['cer12'] = file_url(student.Certificate_12th)
-    request.session['maths'] = decimal_to_str(student.Maths_Marks)
-    request.session['physics'] = decimal_to_str(student.Physics_Marks)
-    request.session['chemistry'] = decimal_to_str(student.Chemistry_Marks)
-    request.session['cutoff'] = decimal_to_str(student.Cut_Off_Marks)
-    request.session['sch10'] = student.School_Name10th
-    request.session['brd10'] = student.Board_10th
-    request.session['cer10'] = file_url(student.Certificate_10th)
-    request.session['tc'] = file_url(student.TC)
-    request.session['photo'] = file_url(student.Passport_Photo)
-    request.session['year10'] = decimal_to_str(student.tenth_year)
-    request.session['year12'] = decimal_to_str(student.twelfth_year)
-    request.session['rank'] = student.Rank
-    request.session['college'] = student.Allotted_College
-    request.session['seat'] = student.Allotted_Course
+    student = get_object_or_404(Student, Student_ID=request.session.get('uname'))
     setv = Set.objects.first()
     '''
     data = {
@@ -109,7 +74,11 @@ def home(request):
 
 @student_required
 def user_profile(request):
-    return render(request,'student_profile.html')
+    student = get_object_or_404(Student, Student_ID=request.session.get('uname'))
+    documents = [(label, f.url) for label, f in [
+        ('Aadhaar copy', student.Aadhar_Card), ('12th marksheet', student.Certificate_12th),
+        ('10th marksheet', student.Certificate_10th), ('Transfer certificate', student.TC)] if f]
+    return render(request, 'student_profile.html', {'student': student, 'documents': documents})
 
 @student_required
 def view_sm(request):
@@ -240,8 +209,7 @@ def update_allotment(request):
 
 @student_required
 def view_manual(request):
-    imgs = image.objects.filter(flag=0)
-    print(imgs)
+    imgs = image.objects.filter(flag=0).order_by('id')
     return render(request,'stud_manual.html',{'images':imgs})
 
 def inr(amount):

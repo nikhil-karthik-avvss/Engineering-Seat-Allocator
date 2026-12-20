@@ -160,7 +160,6 @@ def login(request):
             request.session.flush()
             request.session['role'] = 'student'
             request.session['uname'] = student.Student_ID
-            request.session['pasw'] = pasw
             return redirect('home')
 
         institute = Institute.objects.filter(College_ID=uname, Password=pasw).first()

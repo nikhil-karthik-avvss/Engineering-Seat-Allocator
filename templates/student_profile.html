@@ -1,228 +1,102 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>User Profile</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #f8f9fa;
-      margin: 0;
-      padding: 0;
-    }
-    .container {
-      max-width: 800px;
-      margin: 20px auto;
-      padding: 20px;
-      background-color: #fff;
-      border-radius: 8px;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    }
-    .profile-header {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-    .profile-image {
-      border-radius: 50%;
-      width: 150px;
-      height: 150px;
-      object-fit: cover;
-      margin-bottom: 10px;
-    }
-    .profile-info {
-      text-align: left;
-      margin-bottom: 20px;
-    }
-    .info-item {
-      margin-bottom: 10px;
-    }
-    .info-label {
-      font-weight: bold;
-      width: 150px;
-      display: inline-block;
-    }
-    .info-value {
-      margin-left: 10px;
-    }
-    .file-attachment {
-      display: flex;
-      align-items: center;
-      padding: 8px;
-      background-color: #e8e8e8;
-      border-radius: 5px;
-      margin-bottom: 10px;
-    }
-    .file-info {
-      flex-grow: 1;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-    .file-name {
-      font-weight: bold;
-    }
-    .file-button {
-      background-color: #007bff;
-      color: #fff;
-      border: none;
-      border-radius: 5px;
-      padding: 8px 16px;
-      cursor: pointer;
-      margin-left: 10px;
-    }
-    /* Navigation styles */
-    nav {
-            background-color: #333;
-            color: #fff;
-            padding: 10px;
-            text-align: center;
-        }
-    nav a {
-            color: #fff;
-            text-decoration: none;
-            margin: 0 10px;
-            transition: color 0.3s ease;
-            display: inline-block; /* Display as inline block to arrange sequentially */
-        }
-    nav a:hover {
-            color: #ffd700; /* Change color on hover */
-        }
+{% extends "student_base.html" %}
+{% block title %}User Profile{% endblock %}
+{% block extra_css %}
+<style>
+    .head { display: flex; align-items: center; gap: 28px; }
+    .photo { width: 112px; height: 140px; flex: none; object-fit: cover; border: 1px solid var(--line); outline: 4px solid #fff; background: #e8edf3; box-shadow: 0 0 0 5px rgba(31,79,216,.14); }
+    .photo.blank { display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 36px; color: var(--ink-2); }
+    .ok { color: var(--done); font-weight: 600; }
 
-  </style>
-</head>
-<body>
-  <nav>
-    <a href="{% url 'home' %}">Home</a>
-    <a href="{% url 'user_profile' %}">User Profile</a>
-    <a href="{% url 'view_crl' %}">Common Rank List</a>
-    <a href="{% url 'view_sm' %}">Seat Matrix</a>
-    <a href="{% url 'choice' %}">Choice Filling</a>
-    <a href="{% url 'view_allotment_stud' %}">Allotment Order</a>
-    <a href="{% url 'view_manual' %}">Manual</a>
-    <a href="{% url 'college_list' %}">Institutes</a>
-    <a href="{% url 'prev_allotment' %}">Previous Counselling Allotment</a>
-    <a href="{% url 'curr_allotment' %}">Current Counselling Allotment</a>
-    <a href="{% url 'logout_stud' %}">Log-out</a>
-  </nav>
+    .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
+    .panel { background: var(--sheet); border: 1px solid var(--line); padding: 24px 28px; }
+    .panel + .panel { margin-top: 28px; }
+    .panel h2 { font-family: var(--display); font-size: 19px; font-weight: 700; letter-spacing: -.2px; margin-bottom: 6px; }
+    dl > div { display: grid; grid-template-columns: 160px 1fr; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+    dl > div:last-child { border-bottom: 0; }
+    dt { color: var(--ink-2); }
+    dd { font-weight: 500; overflow-wrap: anywhere; }
+    dd.strong { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--ink-2); font-weight: 400; }
 
-  <div class="container">
-    <div class="profile-header">
-      <h1>User Profile</h1>
-      <img src="{{ request.session.photo }}" alt="Profile Picture" class="profile-image">
-    </div>
-    <div class="profile-info">
-      <div class="info-item">
-        <span class="info-label">Name:</span>
-        <span class="info-value">{{ request.session.name }}</span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Email ID:</span>
-        <span class="info-value">{{ request.session.email }}</span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Student ID:</span>
-        <span class="info-value">{{ request.session.uname }}</span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Date of Birth:</span>
-        <span class="info-value">{{ request.session.dob }}</span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Address:</span>
-        <span class="info-value">{{ request.session.address }}</span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Father's name:</span>
-        <span class="info-value">{{ request.session.fname }}</span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Mother's Name:</span>
-        <span class="info-value">{{ request.session.mname }}</span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Name of the school (12h Standard):</span>
-        <span class="info-value">{{ request.session.sch12 }}</span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Board of study (12th standard):</span>
-        <span class="info-value">{{ request.session.brd12 }}</span>
-      </div>
-      <div class="info-item">
-      <div class="info-item">
-        <span class="info-label">Year of passing (12th standard):</span>
-        <span class="info-value">{{ request.session.year12 }}</span>
-      </div>
-        <span class="info-label">Cut-Off Marks:</span>
-        <span class="info-value">{{ request.session.cutoff }}</span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Name of the school (10th standard):</span>
-        <span class="info-value">{{ request.session.sch10 }}</span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Board of study (10th standard):</span>
-        <span class="info-value">{{ request.session.brd10 }}</span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Year of Passing:</span>
-        <span class="info-value">{{ request.session.year10 }}</span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Rank:</span>
-        <span class="info-value">{{ request.session.rank }}</span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Allotted College:</span>
-        <span class="info-value">{{ request.session.college }}</span>
-      </div>
-      <div class="info-item">
-        <span class="info-label">Allotted Course:</span>
-        <span class="info-value">{{ request.session.seat }}</span>
-      </div>
-      <div class="file-attachment">
-        <div class="file-info">
-          <div class="file-name">Aadhar Photocopy:</div>
-        </div>
-        <button class="file-button" onclick="openFile('{{ request.session.aadhar }}')">Open File</button>
-      </div>
-      <div class="file-attachment">
-        <div class="file-info">
-          <div class="file-name">Marksheet (12th standard)</div>
-        </div>
-        <button class="file-button" onclick="openFile('{{ request.session.cer12 }}')">Open File</button>
-      </div>
-      <div class="file-attachment">
-        <div class="file-info">
-          <div class="file-name">Marksheet (10th standard)</div>
-        </div>
-        <button class="file-button" onclick="openFile('{{ request.session.cer10 }}')">Open File</button>
-      </div>
-      <div class="file-attachment">
-        <div class="file-info">
-          <div class="file-name">Transfer Certificate</div>
-        </div>
-        <button class="file-button" onclick="openFile('{{ request.session.tc }}')">Open File</button>
-      </div>
-    </div>
-  </div>
-<script>
-    // Function to open file in the browser
-    function openFile(fileUrl) {
-      window.open(fileUrl, '_blank');
-    }
-  </script>
-</body>
-</html>
+    .docs { margin-top: 28px; }
+    .docs ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 10px; }
+    .docs a { display: block; border: 1px solid var(--line); padding: 14px 16px; background: #fff; transition: border-color .15s, background .15s; }
+    .docs a:hover { border-color: var(--ink); background: #f7f9fc; }
+    .docs b { display: block; font-size: 14.5px; }
+    .docs span { font-size: 13px; color: var(--blue); }
+    @media (max-width: 1100px) { .cols { grid-template-columns: 1fr; } .panel + .panel { margin-top: 0; } }
+    @media (max-width: 900px) { dl > div { grid-template-columns: 1fr; gap: 2px; } .panel { padding: 20px; } .head { gap: 18px; } .photo { width: 84px; height: 105px; } }
+</style>
+{% endblock %}
+{% block page %}
+        <header class="head">
+            <div>
+                <h1 class="title">{{ student.Name }}</h1>
+                <p class="lead">Student ID {{ student.Student_ID }} &nbsp;|&nbsp; {% if student.Allow_Login %}<span class="ok">Documents verified</span>{% else %}Documents pending verification{% endif %}</p>
+            </div>
+            {% if student.Passport_Photo %}
+                <img class="photo" src="{{ student.Passport_Photo.url }}" alt="Photo of {{ student.Name }}">
+            {% else %}
+                <div class="photo blank" aria-hidden="true">{{ student.Name|slice:":1" }}</div>
+            {% endif %}
+        </header>
 
-<script>
-  document.addEventListener("DOMContentLoaded", function() {
-    var fileSize = {{ request.session.marksheet_size }}; // File size in bytes, passed from Django context
-    var fileSizeKB = (fileSize / 1024).toFixed(2); // Convert to kilobytes and round to 2 decimal places
-    var fileSizeDisplay = fileSizeKB + " KB"; // Format the size as "xx KB"
+        <main>
+            <div class="cols">
+                <div>
+                    <section class="panel">
+                        <h2>Personal details</h2>
+                        <dl>
+                            <div><dt>Date of birth</dt><dd>{{ student.DOB|date:"d F Y" }}</dd></div>
+                            <div><dt>Email</dt><dd>{{ student.Email_ID }}</dd></div>
+                            <div><dt>Father's name</dt><dd>{{ student.Fathers_Name }}</dd></div>
+                            <div><dt>Mother's name</dt><dd>{{ student.Mothers_Name }}</dd></div>
+                            <div><dt>Address</dt><dd>{{ student.Address }}</dd></div>
+                        </dl>
+                    </section>
+                    <section class="panel">
+                        <h2>Counselling</h2>
+                        <dl>
+                            <div><dt>Common rank</dt><dd class="strong">{% if student.Rank %}{{ student.Rank }}{% else %}<span class="muted">Not published yet</span>{% endif %}</dd></div>
+                            <div><dt>Allotted college</dt><dd>{% if student.Allotted_College == 'TBD' %}<span class="muted">Not allotted yet</span>{% else %}{{ student.Allotted_College }}{% endif %}</dd></div>
+                            <div><dt>Allotted programme</dt><dd>{% if student.Allotted_Course == 'TBD' %}<span class="muted">Not allotted yet</span>{% else %}{{ student.Allotted_Course }}{% endif %}</dd></div>
+                        </dl>
+                    </section>
+                </div>
 
-    // Update the file size display in the HTML
-    document.querySelector(".file-size").textContent = "(" + fileSizeDisplay + ")";
-  });
-</script>
+                <div>
+                    <section class="panel">
+                        <h2>12th standard</h2>
+                        <dl>
+                            <div><dt>School</dt><dd>{{ student.School_Name12th }}</dd></div>
+                            <div><dt>Board</dt><dd>{{ student.Board_12th }}</dd></div>
+                            <div><dt>Year of passing</dt><dd>{{ student.twelfth_year }}</dd></div>
+                            <div><dt>Maths</dt><dd class="strong">{{ student.Maths_Marks|floatformat:"-2" }}</dd></div>
+                            <div><dt>Physics</dt><dd class="strong">{{ student.Physics_Marks|floatformat:"-2" }}</dd></div>
+                            <div><dt>Chemistry</dt><dd class="strong">{{ student.Chemistry_Marks|floatformat:"-2" }}</dd></div>
+                            <div><dt>Cut-off</dt><dd class="strong">{{ student.Cut_Off_Marks|floatformat:"-2" }} <span class="muted">/ 200</span></dd></div>
+                        </dl>
+                    </section>
+                    <section class="panel">
+                        <h2>10th standard</h2>
+                        <dl>
+                            <div><dt>School</dt><dd>{{ student.School_Name10th }}</dd></div>
+                            <div><dt>Board</dt><dd>{{ student.Board_10th }}</dd></div>
+                            <div><dt>Year of passing</dt><dd>{{ student.tenth_year }}</dd></div>
+                        </dl>
+                    </section>
+                </div>
+            </div>
 
+            {% if documents %}
+            <section class="panel docs">
+                <h2>Uploaded documents</h2>
+                <ul>
+                    {% for label, url in documents %}
+                    <li><a href="{{ url }}" target="_blank" rel="noopener"><b>{{ label }}</b><span>Open in a new tab</span></a></li>
+                    {% endfor %}
+                </ul>
+            </section>
+            {% endif %}
+        </main>
+{% endblock %}
