@@ -276,11 +276,32 @@ def college_detail(request, college_id):
                                                    'seat_total': sum(r.Seats_Available for r in seat_matrix),
                                                    'max_seats': max((r.Seats_Available for r in seat_matrix), default=0)})
 
+NO_SEAT = ('Not Allotted', 'Declined Allotment', 'Lost Allotment', 'TBD')
+
 @student_required
 def prev_allotment(request):
-    previous=Previous.objects.all().exclude(Rank=0).order_by('Rank')
-    return render(request,'prev_allotment_stud.html',{'students':previous})
-    pass
+    # Earlier counselling results, one block per year (newest first)
+    by_year = {}
+    for r in Previous.objects.exclude(Rank=0).order_by('Year', 'Rank'):
+        by_year.setdefault(r.Year, []).append(r)
+    years = []
+    for year in sorted(by_year, reverse=True):
+        rows = by_year[year]
+        seated = [r for r in rows if r.College not in NO_SEAT]
+        # Closing rank and cut-off for each college and programme: the last student who got a seat there
+        closing = {}
+        for r in seated:
+            c = closing.setdefault(r.College, {}).setdefault(r.Course, {'course': r.Course, 'count': 0, 'rank': 0, 'cutoff': r.CutOff})
+            c['count'] += 1
+            if r.Rank >= c['rank']:
+                c['rank'], c['cutoff'] = r.Rank, r.CutOff
+        colleges = [{'name': name, 'seats': sum(p['count'] for p in progs.values()),
+                     'programs': sorted(progs.values(), key=lambda p: p['rank'])}
+                    for name, progs in closing.items()]
+        colleges.sort(key=lambda c: min(p['rank'] for p in c['programs']))
+        years.append({'year': year, 'total': len(rows), 'seated': len(seated), 'cutoff_high': rows[0].CutOff,
+                      'cutoff_low': seated[-1].CutOff if seated else None, 'colleges': colleges, 'rows': rows})
+    return render(request, 'prev_allotment_stud.html', {'years': years})
 
 @student_required
 def curr_allotment(request):

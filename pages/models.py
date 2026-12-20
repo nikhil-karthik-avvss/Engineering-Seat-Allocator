@@ -365,6 +365,7 @@ class image(models.Model):
     desc = models.TextField()
     
 class Previous(models.Model):
+    Year = models.PositiveIntegerField(default=0)  # counselling year this result belongs to
     Rank = models.IntegerField()
     CutOff = models.IntegerField()
     College = models.TextField()

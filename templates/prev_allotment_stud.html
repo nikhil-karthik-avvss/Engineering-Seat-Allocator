@@ -1,103 +1,124 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>College List</title>
-    <style>
-        /* General styles */
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-        }
-        .container {
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        h1 {
-            color: #333;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 20px;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
-            text-align: left;
-        }
-        th {
-            background-color: #333;
-            color: #fff;
-        }
-        tr:nth-child(even) {
-            background-color: #f2f2f2;
-        }
-        tr:hover {
-            background-color: #ddd;
-        }
+{% extends "student_base.html" %}
+{% block title %}Previous Counselling Allotment{% endblock %}
+{% block extra_css %}
+<style>
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+    .tabs a { padding: 9px 20px; border: 1px solid var(--line); background: #fff; font-weight: 600; font-size: 15px; border-radius: 4px; transition: border-color .15s, background .15s; }
+    .tabs a:hover { border-color: var(--ink-2); }
+    .tabs a.on { background: var(--ink); border-color: var(--ink); color: #fff; }
 
-        /* Navigation styles */
-        nav {
-            background-color: #333;
-            color: #fff;
-            padding: 10px;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        nav a {
-            color: #fff;
-            text-decoration: none;
-            margin: 0 10px;
-            transition: color 0.3s ease;
-            display: inline-block;
-        }
-        nav a:hover {
-            color: #ffd700;
-        }
-    </style>
-</head>
-<body>
-    <nav>
-    <a href="{% url 'home' %}">Home</a>
-    <a href="{% url 'user_profile' %}">User Profile</a>
-    <a href="{% url 'view_crl' %}">Common Rank List</a>
-    <a href="{% url 'view_sm' %}">Seat Matrix</a>
-    <a href="{% url 'choice' %}">Choice Filling</a>
-    <a href="{% url 'view_allotment_stud' %}">Allotment Order</a>
-    <a href="{% url 'view_manual' %}">Manual</a>
-    <a href="{% url 'college_list' %}">Institutes</a>
-    <a href="{% url 'prev_allotment' %}">Previous Counselling Allotment</a>
-    <a href="{% url 'curr_allotment' %}">Current Counselling Allotment</a>
-    <a href="{% url 'logout_stud' %}">Log-out</a>
-  </nav>
-    <div class="container">
-        <h1>Allotment List</h1>
-        <table>
-            <thead>
-                <tr>
-                    <th>Rank</th>
-                    <th>CutOff</th>
-                    <th>Allotted College</th>
-                    <th>Allotted Course</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for stud in students %}
-                <tr>
-                    <td>{{ stud.Rank }}</td>
-                    <td>{{ stud.CutOff }}</td>
-                    <td>{{ stud.College }}</td>
-                    <td>{{ stud.Course }}</td>
-                </tr>
+    .year + .year { margin-top: 56px; }
+    .year > h2 { font-family: var(--display); font-weight: 800; font-size: 34px; letter-spacing: -1px; }
+    .stats { display: flex; gap: 40px; flex-wrap: wrap; margin-top: 14px; }
+    .stats strong { display: block; font-family: var(--display); font-size: 26px; font-weight: 800; letter-spacing: -.8px; line-height: 1.1; }
+    .stats span { font-size: 13.5px; color: var(--ink-2); }
+
+    h3 { font-family: var(--display); font-size: 20px; font-weight: 700; letter-spacing: -.3px; margin: 36px 0 6px; }
+    .hint { color: var(--ink-2); font-size: 14.5px; margin-bottom: 16px; max-width: 70ch; }
+
+    .college { background: var(--sheet); border: 1px solid var(--line); margin-bottom: 16px; }
+    .college > header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 22px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+    .college h4 { font-family: var(--display); font-size: 17px; font-weight: 700; }
+    .college header span { font-size: 13.5px; color: var(--ink-2); }
+    table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+    th { text-align: left; font-weight: 600; font-size: 13px; color: var(--ink-2); padding: 10px 22px; background: #f5f7fa; border-bottom: 1px solid var(--line); }
+    td { padding: 11px 22px; border-bottom: 1px solid var(--line); }
+    tr:last-child td { border-bottom: 0; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    th.num { text-align: right; }
+
+    details { background: var(--sheet); border: 1px solid var(--line); margin-top: 28px; }
+    summary { cursor: pointer; padding: 16px 22px; font-weight: 600; font-size: 15px; }
+    summary:hover { background: #f7f9fc; }
+    details .wrap { border-top: 1px solid var(--line); max-height: 520px; overflow: auto; }
+    details th { position: sticky; top: 0; }
+    td.rk { font-family: var(--display); font-weight: 800; width: 80px; }
+    td.no { color: var(--ink-2); }
+    @media (max-width: 900px) { th, td { padding-left: 14px; padding-right: 14px; } .stats { gap: 24px; } }
+</style>
+{% endblock %}
+{% block page %}
+        <header class="head">
+            <h1 class="title">Previous Counselling Allotment</h1>
+            <p class="lead">What happened in earlier years: which colleges filled, and how far down the rank list each one went.</p>
+            {% if years|length > 1 %}
+            <nav class="tabs" aria-label="Years">
+                {% for y in years %}<a href="#y{{ y.year }}" data-year="{{ y.year }}">{{ y.year }}</a>{% endfor %}
+            </nav>
+            {% endif %}
+        </header>
+
+        <main>
+            {% for y in years %}
+            <section class="year" data-year="{{ y.year }}">
+                <h2>{{ y.year }}</h2>
+                <div class="stats">
+                    <div><strong>{{ y.total }}</strong><span>Students counselled</span></div>
+                    <div><strong>{{ y.seated }}</strong><span>Got a seat</span></div>
+                    <div><strong>{{ y.cutoff_high }}</strong><span>Highest cut-off</span></div>
+                    {% if y.cutoff_low %}<div><strong>{{ y.cutoff_low }}</strong><span>Lowest cut-off with a seat</span></div>{% endif %}
+                </div>
+
+                <h3>Closing rank by college</h3>
+                <p class="hint">The last rank to get a seat in each programme that year. Use it to judge which colleges your rank could reach.</p>
+                {% for c in y.colleges %}
+                <div class="college">
+                    <header><h4>{{ c.name }}</h4><span>{{ c.seats }} seat{{ c.seats|pluralize }} filled</span></header>
+                    <table>
+                        <thead><tr><th>Programme</th><th class="num">Seats filled</th><th class="num">Closing rank</th><th class="num">Closing cut-off</th></tr></thead>
+                        <tbody>
+                            {% for p in c.programs %}
+                            <tr><td>{{ p.course }}</td><td class="num">{{ p.count }}</td><td class="num">{{ p.rank }}</td><td class="num">{{ p.cutoff }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
                 {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</body>
-</html>
+
+                <details>
+                    <summary>All {{ y.total }} allotments in rank order</summary>
+                    <div class="wrap">
+                        <table>
+                            <thead><tr><th>Rank</th><th class="num">Cut-off</th><th>College</th><th>Programme</th></tr></thead>
+                            <tbody>
+                                {% for r in y.rows %}
+                                <tr>
+                                    <td class="rk">{{ r.Rank }}</td>
+                                    <td class="num">{{ r.CutOff }}</td>
+                                    {% if r.College == r.Course %}<td class="no" colspan="2">{{ r.College }}</td>{% else %}<td>{{ r.College }}</td><td>{{ r.Course }}</td>{% endif %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            </section>
+            {% empty %}
+            <p class="hint">No results from earlier years are available yet.</p>
+            {% endfor %}
+        </main>
+
+        <script>
+            (function () {
+                var years = Array.prototype.slice.call(document.querySelectorAll('section.year'));
+                var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs a'));
+                if (years.length < 2) return;
+                function show(y) {
+                    years.forEach(function (s) { s.style.display = s.getAttribute('data-year') === y ? '' : 'none'; s.style.marginTop = '0'; });
+                    tabs.forEach(function (t) { t.classList.toggle('on', t.getAttribute('data-year') === y); });
+                }
+                function fromHash() {
+                    var h = location.hash.replace('#y', '');
+                    show(years.some(function (s) { return s.getAttribute('data-year') === h; }) ? h : years[0].getAttribute('data-year'));
+                }
+                tabs.forEach(function (t) {
+                    t.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        show(t.getAttribute('data-year'));
+                        history.replaceState(null, '', '#y' + t.getAttribute('data-year'));
+                    });
+                });
+                fromHash();
+            })();
+        </script>
+{% endblock %}

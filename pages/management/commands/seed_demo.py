@@ -154,14 +154,15 @@ class Command(BaseCommand):
         offered = self.seed_colleges(rng)
         students = self.seed_students(rng, opts['students'], offered)
         self.seed_live_applicants(rng)
-        self.seed_previous_year(rng, offered)
+        for years_ago in (1, 2, 3):
+            self.seed_previous_year(rng, offered, YEAR_12 - years_ago)
         self.seed_manuals()
 
         self.stdout.write(self.style.SUCCESS(
             f'Seeded {Institute.objects.count()} colleges, {SeatMatrix.objects.count()} seat-matrix rows '
             f'({sum(SeatMatrix.objects.values_list("Seats_Available", flat=True))} seats), '
             f'{len(students)} students, {ChoiceListTable.objects.count()} choices, '
-            f'{Previous.objects.count()} previous-year results.'))
+            f'{Previous.objects.count()} results from earlier years.'))
 
     def wipe(self):
         for model in (ChoiceListTable, RankList, Student, SeatMatrix, Institute, Aadhar, MarkSheets,
@@ -289,8 +290,8 @@ class Command(BaseCommand):
                       f'Expected cut-off: {r["cutoff"]}', '']
         (DEMO_DOCS_DIR / 'README.txt').write_text('\n'.join(notes))
 
-    def seed_previous_year(self, rng, offered):
-        """Simulate last year's counselling with the same algorithm so the history is realistic."""
+    def seed_previous_year(self, rng, offered, year):
+        """Simulate an earlier year's counselling with the same algorithm so the history is realistic."""
         seats = {(cidx, prog): 2 for cidx, prog in offered}
         applicants = sorted((make_marks(rng)[3] for _ in range(40)), reverse=True)
         for rank, cutoff in enumerate(applicants, start=1):
@@ -300,7 +301,7 @@ class Command(BaseCommand):
                     seats[key] -= 1
                     college, course = COLLEGES[key[0]][0], key[1]
                     break
-            Previous.objects.create(Rank=rank, CutOff=cutoff, College=college, Course=course)
+            Previous.objects.create(Year=year, Rank=rank, CutOff=cutoff, College=college, Course=course)
 
     def seed_manuals(self):
         photos = Path(settings.MEDIA_ROOT) / 'media' / 'photos'

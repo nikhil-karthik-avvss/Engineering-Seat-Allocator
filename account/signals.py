@@ -2,6 +2,7 @@
 # The admin drives the counselling process by flipping flags on the single Set row.
 # Each phase runs only when its flag is switched on (0 -> 1), so saving the Set row
 # again for an unrelated change never re-runs an allotment.
+from datetime import date
 from django.db import transaction
 from django.db.models.signals import pre_save, post_save
 from django.dispatch import receiver
@@ -137,6 +138,8 @@ def handle_reallot(sender, instance, created, **kwargs):
                 stud.Allotted_Course = "Lost Allotment"
             stud.save()
 
-        # Archive this year's outcome for the "previous allotment" page
+        # Archive this year's outcome for the "previous allotment" page (replacing any earlier archive of this year)
+        year = date.today().year
+        Previous.objects.filter(Year=year).delete()
         for stud in Student.objects.exclude(Rank=0):
-            Previous.objects.create(Rank=stud.Rank, CutOff=int(stud.Cut_Off_Marks or 0), College=stud.Allotted_College, Course=stud.Allotted_Course)
+            Previous.objects.create(Year=year, Rank=stud.Rank, CutOff=int(stud.Cut_Off_Marks or 0), College=stud.Allotted_College, Course=stud.Allotted_Course)
