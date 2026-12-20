@@ -7,6 +7,7 @@ from decimal import Decimal
 from django.http import JsonResponse, HttpResponse
 from django.contrib.auth import logout as auth_logout
 from django.views.decorators.http import require_POST
+from django.contrib import messages
 
 from functools import wraps
 
@@ -202,43 +203,41 @@ def logout_stud(request):
     auth_logout(request)
     return render(request,'logout.html')
 
+# Allot_Stat values: 1 = no response yet, 2 = accept and freeze, 3 = accept and move upward,
+# -1 = decline, -2 = decline and move upward
+RESPONSE_CODES = {'accept': 2, 'accept_upward': 3, 'decline': -1, 'decline_upward': -2}
+NO_SEAT_TEXT = {'Not Allotted': 'none', 'Declined Allotment': 'declined', 'Lost Allotment': 'lost', 'TBD': 'none'}
+
 @student_required
 def view_allotment_stud(request):
     setv = Set.objects.first()
-    if setv.Show_Allotted == 1:
-        uname = request.session.get('uname')
-        stud = Student.objects.filter(Student_ID=uname).first()
-        setv = Set.objects.first()
-        print(setv.ReAllot)
-        return render(request, 'show_allotment.html', {'stud': stud,'setv':setv})
-    else:
+    if setv.Show_Allotted != 1:
         return render(request, 'deny_allotment.html')
+    stud = get_object_or_404(Student, Student_ID=request.session.get('uname'))
+    outcome = NO_SEAT_TEXT.get(stud.Allotted_College, 'seat')
+    final = setv.ReAllot == 1
+    current = {v: k for k, v in RESPONSE_CODES.items()}.get(stud.Allot_Stat, '')
+    return render(request, 'show_allotment.html', {
+        'stud': stud, 'outcome': outcome, 'final': final,
+        'can_respond': outcome == 'seat' and not final,
+        'current': current,
+    })
 
 @require_POST
 @student_required
 def update_allotment(request):
-    uname = request.session.get('uname')
-    stud = Student.objects.filter(Student_ID=uname).first()
-    print('Hello')
-    '''
-    if not stud or stud.Allot_Stat != 0:  # Assuming 0 means the allotment is accepted
-        return redirect('view_allotment_stud')
-    '''
-    action = request.POST.get('action', '')
-    if action:
-        allot_stat = {
-            'accept': 2,
-            'accept_upward': 3,
-            'decline': -1,
-            'decline_upward': -2,
-        }.get(action, 1)  # Default to 1 if action is unrecognized
+    setv = Set.objects.first()
+    stud = get_object_or_404(Student, Student_ID=request.session.get('uname'))
+    code = RESPONSE_CODES.get(request.POST.get('action', ''))
+    # Responses are only accepted while round 1 is open, and only for a student who holds a seat
+    if setv.Show_Allotted == 1 and setv.ReAllot == 0 and stud.Course_ID > 0 and code is not None:
+        stud.Allot_Stat = code
+        stud.save(update_fields=['Allot_Stat'])
+        messages.success(request, 'Your response has been saved. You can change it until round 2 is published.')
+    else:
+        messages.error(request, 'Your response could not be saved.')
+    return redirect('view_allotment_stud')
 
-        stud.Allot_Stat = allot_stat
-        print(stud.Allot_Stat,allot_stat)
-        stud.save()
-
-    return redirect('home')
-    
 @student_required
 def view_manual(request):
     imgs = image.objects.filter(flag=0)

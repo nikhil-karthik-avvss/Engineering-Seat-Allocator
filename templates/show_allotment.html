@@ -1,151 +1,99 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Allotment</title>
-    <style>
-        /* General styles */
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-        }
-        .container {
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        h1 {
-            color: #333;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 20px;
-        }
-        th, td {
-            padding: 10px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }
-        th {
-            background-color: #333;
-            color: #fff;
-        }
-        tr:hover {
-            background-color: #f1f1f1;
-        }
-        nav {
-            background-color: #333;
-            color: #fff;
-            padding: 10px;
-            text-align: center;
-        }
-        nav a {
-            color: #fff;
-            text-decoration: none;
-            margin: 0 10px;
-            transition: color 0.3s ease;
-            display: inline-block;
-        }
-        nav a:hover {
-            color: #ffd700;
-        }
-        .note-box 
-        {
-            background-color: #fffbcc;
-            border: 1px solid #ffd700;
-            padding: 10px;
-            margin-top: 20px;
-            border-radius: 5px;
-        }
-    </style>
-</head>
-<body>
-    <nav>
-    <a href="{% url 'home' %}">Home</a>
-    <a href="{% url 'user_profile' %}">User Profile</a>
-    <a href="{% url 'view_crl' %}">Common Rank List</a>
-    <a href="{% url 'view_sm' %}">Seat Matrix</a>
-    <a href="{% url 'choice' %}">Choice Filling</a>
-    <a href="{% url 'view_allotment_stud' %}">Allotment Order</a>
-    <a href="{% url 'view_manual' %}">Manual</a>
-    <a href="{% url 'college_list' %}">Institutes</a>
-    <a href="{% url 'prev_allotment' %}">Previous Counselling Allotment</a>
-    <a href="{% url 'curr_allotment' %}">Current Counselling Allotment</a>
-    <a href="{% url 'logout_stud' %}">Log-out</a>
-  </nav>
-    <div class="note-box">
-          <p><strong>Note:</strong> This is the Course allotted to you</p>
-    </div>
-    <div class="container">
-        <h1>Allotment</h1>
-        
-        {% if setv.ReAllot == 1 %}
-            <table>
-                <thead>
-                    <tr>
-                        <th>College Name</th>
-                        <th>Program</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>{{ stud.Allotted_College }}</td>
-                        <td>{{ stud.Allotted_Course }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        {% else %}
-            {% if stud.Allot_Stat != 0  %}
-            <table>
-                <thead>
-                    <tr>
-                        <th>College Name</th>
-                        <th>Program</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>{{ stud.Allotted_College }}</td>
-                        <td>{{ stud.Allotted_Course }}</td>
-                    </tr>
-                </tbody>
-            </table>
-            {% else %}
-            <form method="post" action="{% url 'update_allotment' %}">
-                {% csrf_token %}
-                <table>
-                    <thead>
-                        <tr>
-                            <th>College Name</th>
-                            <th>Program</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>{{ stud.Allotted_College }}</td>
-                            <td>{{ stud.Allotted_Course }}</td>
-                            <td>
-                                <select name="action">
-                                    <option value="accept">Accept</option>
-                                    <option value="accept_upward">Accept and Upward</option>
-                                    <option value="decline">Decline</option>
-                                    <option value="decline_upward">Decline and Upward</option>
-                                </select>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-                <button type="submit">Submit</button>
-            </form>
-            {% endif %}
-        {% endif %}
-    </div>
-</body>
-</html>
+{% extends "student_base.html" %}
+{% block title %}Allotment Order{% endblock %}
+{% block extra_css %}
+<style>
+    main { max-width: 900px; }
+    .flash { padding: 12px 18px; font-size: 14.5px; margin-bottom: 22px; border: 1px solid; }
+    .flash.success { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .flash.error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
 
+    .seat { background: var(--sheet); border: 1px solid var(--line); border-left: 4px solid var(--done); padding: 30px 34px; }
+    .seat.no { border-left-color: var(--now); }
+    .seat .tag { display: inline-block; font-size: 13px; font-weight: 600; color: var(--done); border: 1px solid #99d5cf; background: #f0fdfa; padding: 3px 10px; border-radius: 3px; }
+    .seat.no .tag { color: var(--now); border-color: #f7c6a6; background: #fff4ec; }
+    .seat h2 { font-family: var(--display); font-weight: 800; font-size: clamp(26px, 3vw, 36px); line-height: 1.12; letter-spacing: -.8px; margin-top: 16px; }
+    .seat .course { margin-top: 8px; font-size: 18px; color: var(--ink-2); }
+    .seat dl { margin-top: 24px; display: flex; gap: 40px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 18px; }
+    .seat dt { font-size: 13px; color: var(--ink-2); }
+    .seat dd { font-family: var(--display); font-weight: 700; font-size: 20px; margin-top: 2px; }
+    .seat p.say { margin-top: 12px; color: var(--ink-2); font-size: 15px; max-width: 62ch; }
+
+    .respond { margin-top: 36px; }
+    .respond h2 { font-family: var(--display); font-size: 22px; letter-spacing: -.3px; }
+    .respond .sub { color: var(--ink-2); font-size: 14.5px; margin-top: 4px; max-width: 66ch; }
+    fieldset { border: 0; margin-top: 18px; display: grid; gap: 12px; }
+    .opt { position: relative; }
+    .opt input { position: absolute; opacity: 0; }
+    .opt label { display: block; background: var(--sheet); border: 1px solid var(--line); padding: 16px 20px 16px 54px; cursor: pointer; transition: border-color .15s, background .15s; position: relative; }
+    .opt label::before { content: ''; position: absolute; left: 20px; top: 20px; width: 18px; height: 18px; border: 2px solid var(--ink-2); border-radius: 50%; background: #fff; }
+    .opt input:checked + label { border-color: var(--blue); background: #f5f8ff; box-shadow: inset 0 0 0 1px var(--blue); }
+    .opt input:checked + label::before { border-color: var(--blue); background: radial-gradient(var(--blue) 0 45%, #fff 50%); }
+    .opt input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .opt label:hover { border-color: var(--ink-2); }
+    .opt b { display: block; font-size: 15.5px; }
+    .opt span { display: block; color: var(--ink-2); font-size: 14px; margin-top: 2px; }
+    .opt.warn input:checked + label { border-color: #dc2626; background: #fef7f7; box-shadow: inset 0 0 0 1px #dc2626; }
+    .opt.warn input:checked + label::before { border-color: #dc2626; background: radial-gradient(#dc2626 0 45%, #fff 50%); }
+    .save { margin-top: 20px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .btn { background: var(--now); color: #fff; border: 0; font: inherit; font-weight: 600; font-size: 14.5px; padding: 12px 26px; border-radius: 4px; cursor: pointer; transition: background .15s; }
+    .btn:hover { background: #c94a06; }
+    .save small { color: var(--ink-2); font-size: 13.5px; }
+    .nores { margin-top: 36px; color: var(--ink-2); font-size: 15px; max-width: 66ch; }
+</style>
+{% endblock %}
+{% block page %}
+        <header class="head">
+            <h1 class="title">Allotment Order</h1>
+            <p class="lead">{% if final %}Round 2 (upward movement) result.{% elif can_respond %}Round 1 result. Respond below before round 2 is published.{% else %}Round 1 result.{% endif %}</p>
+        </header>
+
+        <main>
+            {% for m in messages %}<div class="flash {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+
+            {% if outcome == 'seat' %}
+            <section class="seat">
+                <span class="tag">{% if final %}Final allotment{% else %}Round 1 allotment{% endif %}</span>
+                <h2>{{ stud.Allotted_College }}</h2>
+                <div class="course">{{ stud.Allotted_Course }}</div>
+                <dl>
+                    <div><dt>Your common rank</dt><dd>{{ stud.Rank }}</dd></div>
+                    {% if stud.Choice_Number %}<div><dt>Matched your choice</dt><dd>No. {{ stud.Choice_Number }}</dd></div>{% endif %}
+                </dl>
+                {% if final %}<p class="say">Report to this college for admission.</p>{% endif %}
+            </section>
+            {% else %}
+            <section class="seat no">
+                <span class="tag">{% if outcome == 'declined' %}Seat declined{% elif outcome == 'lost' %}No seat after round 2{% else %}No seat{% endif %}</span>
+                <h2>{% if outcome == 'declined' %}You declined your seat{% elif outcome == 'lost' %}No better seat was available{% else %}You were not allotted a seat{% endif %}</h2>
+                <p class="say">
+                    {% if outcome == 'declined' %}You gave up your round 1 seat, so it was released to other students.
+                    {% elif outcome == 'lost' %}You declined your round 1 seat and chose to move upward only, but none of your higher choices had a seat.
+                    {% elif final %}None of the programmes on your choice list had a seat left when your rank came up.
+                    {% else %}None of the programmes on your choice list had a seat left when your rank came up. You are still considered automatically for any seats released before round 2.{% endif %}
+                </p>
+                <dl><div><dt>Your common rank</dt><dd>{{ stud.Rank }}</dd></div></dl>
+            </section>
+            {% endif %}
+
+            {% if can_respond %}
+            <section class="respond">
+                <h2>Your response</h2>
+                <p class="sub">Choose what happens to this seat in round 2. If you do not respond, you keep this seat and are still considered for a higher choice.</p>
+                <form method="post" action="{% url 'update_allotment' %}">
+                    {% csrf_token %}
+                    <fieldset>
+                        <legend class="sr" style="position:absolute;left:-9999px">Response to your allotment</legend>
+                        <div class="opt"><input type="radio" name="action" id="a1" value="accept"{% if current == 'accept' %} checked{% endif %} required><label for="a1"><b>Accept and freeze</b><span>Keep this seat. You will not be considered for any other choice.</span></label></div>
+                        <div class="opt"><input type="radio" name="action" id="a2" value="accept_upward"{% if current == 'accept_upward' %} checked{% endif %}><label for="a2"><b>Accept and move upward</b><span>Keep this seat, but move to a higher choice if a seat opens up. If none does, you keep this one.</span></label></div>
+                        <div class="opt"><input type="radio" name="action" id="a3" value="decline_upward"{% if current == 'decline_upward' %} checked{% endif %}><label for="a3"><b>Decline and move upward</b><span>Give this seat up and take only a higher choice. If none opens up, you will have no seat.</span></label></div>
+                        <div class="opt warn"><input type="radio" name="action" id="a4" value="decline"{% if current == 'decline' %} checked{% endif %}><label for="a4"><b>Decline</b><span>Give this seat up and leave this counselling round.</span></label></div>
+                    </fieldset>
+                    <div class="save">
+                        <button type="submit" class="btn">Save response</button>
+                        <small>{% if current %}Saved response shown. {% endif %}You can change it until round 2 is published.</small>
+                    </div>
+                </form>
+            </section>
+            {% endif %}
+        </main>
+{% endblock %}
