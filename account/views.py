@@ -244,17 +244,37 @@ def view_manual(request):
     print(imgs)
     return render(request,'stud_manual.html',{'images':imgs})
 
+def inr(amount):
+    # 1234567 -> '12,34,567' (Indian digit grouping)
+    digits = str(int(amount))
+    if len(digits) <= 3:
+        return digits
+    head, tail = digits[:-3], digits[-3:]
+    parts = []
+    while len(head) > 2:
+        parts.insert(0, head[-2:])
+        head = head[:-2]
+    if head:
+        parts.insert(0, head)
+    return ','.join(parts + [tail])
+
 @student_required
 def college_list(request):
-    colleges = Institute.objects.all().order_by('College_ID')
-    #stud = Student.objects.all().order_by('Rank')
+    totals = {r['College_ID']: r for r in SeatMatrix.objects.values('College_ID').annotate(programmes=Count('id'), seats=Sum('Seats_Available'))}
+    colleges = []
+    for c in Institute.objects.order_by('College_Name'):
+        t = totals.get(c.College_ID, {})
+        colleges.append({'obj': c, 'tuition': inr(c.Tution_Fee), 'programmes': t.get('programmes', 0), 'seats': t.get('seats') or 0})
     return render(request, 'college_list.html', {'colleges': colleges})
 
 @student_required
 def college_detail(request, college_id):
     college = get_object_or_404(Institute, pk=college_id)
-    seat_matrix = SeatMatrix.objects.filter(College_ID=college_id)
-    return render(request, 'college_detail.html', {'college': college, 'seat_matrix': seat_matrix})
+    seat_matrix = SeatMatrix.objects.filter(College_ID=college_id).order_by('Program')
+    fees = {k: inr(getattr(college, f)) for k, f in [('tuition', 'Tution_Fee'), ('hostel_min', 'Hostel_Fee_min'), ('hostel_max', 'Hostel_Fee_max'), ('bus', 'Bus_Fee')]}
+    return render(request, 'college_detail.html', {'college': college, 'fees': fees, 'seat_matrix': seat_matrix,
+                                                   'seat_total': sum(r.Seats_Available for r in seat_matrix),
+                                                   'max_seats': max((r.Seats_Available for r in seat_matrix), default=0)})
 
 @student_required
 def prev_allotment(request):

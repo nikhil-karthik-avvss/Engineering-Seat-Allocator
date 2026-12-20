@@ -81,7 +81,7 @@
             </div>
             <div class="group">
                 <h2>Explore</h2>
-                <a href="{% url 'college_list' %}"{% if request.resolver_match.url_name == 'college_list' %} class="current" aria-current="page"{% endif %}>Institutes</a>
+                <a href="{% url 'college_list' %}"{% if request.resolver_match.url_name == 'college_list' or request.resolver_match.url_name == 'college_detail' %} class="current" aria-current="page"{% endif %}>Institutes</a>
                 <a href="{% url 'prev_allotment' %}"{% if request.resolver_match.url_name == 'prev_allotment' %} class="current" aria-current="page"{% endif %}>Previous Counselling Allotment</a>
                 <a href="{% url 'curr_allotment' %}"{% if request.resolver_match.url_name == 'curr_allotment' %} class="current" aria-current="page"{% endif %}>Current Counselling Allotment</a>
             </div>

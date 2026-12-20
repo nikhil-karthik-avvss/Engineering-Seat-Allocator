@@ -1,122 +1,88 @@
-<!-- templates/college_detail.html -->
+{% extends "student_base.html" %}
+{% block title %}{{ college.College_Name }}{% endblock %}
+{% block extra_css %}
+<style>
+    .back { display: inline-block; font-size: 14px; color: var(--blue); font-weight: 600; margin-bottom: 14px; border-bottom: 1px solid currentColor; }
+    .head h1.title { max-width: 22ch; }
+    .head .web { display: inline-block; margin-top: 12px; color: var(--blue); font-weight: 600; font-size: 14.5px; border-bottom: 1px solid currentColor; }
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ college.College_Name }}</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-        }
-        .container {
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        nav {
-            background-color: #333;
-            color: #fff;
-            padding: 10px;
-            text-align: center;
-        }
-        nav a {
-            color: #fff;
-            text-decoration: none;
-            margin: 0 10px;
-            transition: color 0.3s ease;
-            display: inline-block;
-        }
-        nav a:hover {
-            color: #ffd700;
-        }
-        h1 {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        .college-detail {
-            text-align: center;
-        }
-        .college-detail img {
-            max-width: 200px;
-            margin-bottom: 20px;
-        }
-        .college-detail p {
-            font-size: 16px;
-            margin: 10px 0;
-        }
-        .seat-matrix {
-            margin-top: 20px;
-        }
-        .seat-matrix table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-        }
-        .seat-matrix table, .seat-matrix th, .seat-matrix td {
-            border: 1px solid #ddd;
-        }
-        .seat-matrix th, .seat-matrix td {
-            padding: 8px;
-            text-align: center;
-        }
-        .seat-matrix th {
-            background-color: #f2f2f2;
-        }
-    </style>
-</head>
-<body>
-    <<nav>
-    <a href="{% url 'home' %}">Home</a>
-    <a href="{% url 'user_profile' %}">User Profile</a>
-    <a href="{% url 'view_crl' %}">Common Rank List</a>
-    <a href="{% url 'view_sm' %}">Seat Matrix</a>
-    <a href="{% url 'choice' %}">Choice Filling</a>
-    <a href="{% url 'view_allotment_stud' %}">Allotment Order</a>
-    <a href="{% url 'view_manual' %}">Manual</a>
-    <a href="{% url 'college_list' %}">Institutes</a>
-    <a href="{% url 'prev_allotment' %}">Previous Counselling Allotment</a>
-    <a href="{% url 'curr_allotment' %}">Current Counselling Allotment</a>
-    <a href="{% url 'logout_stud' %}">Log-out</a>
-  </nav>
+    .top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+    .pic { aspect-ratio: 16 / 9; background: #dfe6ef; border: 1px solid var(--line); overflow: hidden; }
+    .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    <div class="container">
-        <h1>{{ college.College_Name }}</h1>
-        <div class="college-detail">
-            <img src="{{ college.College_Image_URL }}" alt="{{ college.College_Name }}">
-            <p><strong>Address:</strong> {{ college.Address }}</p>
-            <p><strong>Email ID:</strong> {{ college.Email_ID }}</p>
-            <p><strong>Contact Number:</strong> {{ college.Contact_Number }}</p>
-            <p><strong>Tuition Fee:</strong> {{ college.Tution_Fee }}</p>
-            <p><strong>Minimum Hostel Fee:</strong> {{ college.Hostel_Fee_min }}</p>
-            <p><strong>Maximum Hostel Fee:</strong> {{ college.Hostel_Fee_max }}</p>
-            <p><strong>Bus Fee for Day Scholars:</strong> {{ college.Bus_Fee }}</p>
-            <p><strong>Bus Fee Mandatory for Day Scholars?:</strong> {{ college.Mand_Bus }}</p>
-            <p><strong>Separate Mess Bill fore each  month?:</strong> {{ college.Mess_Inc }}</p>
-            <p><strong>Website:</strong> <a href="{{ college.Web }}" target="_blank">{{ college.Web }}</a></p>
-        </div>
+    .panel { background: var(--sheet); border: 1px solid var(--line); padding: 24px 28px; }
+    .panel h2 { font-family: var(--display); font-size: 19px; font-weight: 700; letter-spacing: -.2px; margin-bottom: 8px; }
+    dl.rows > div { display: flex; justify-content: space-between; gap: 20px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+    dl.rows > div:last-child { border-bottom: 0; }
+    dl.rows dt { color: var(--ink-2); }
+    dl.rows dd { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 
-        <div class="seat-matrix">
-            <h2>Seat Matrix</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Program</th>
-                        <th>Seats Available</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for seat in seat_matrix %}
-                    <tr>
-                        <td>{{ seat.Program }}</td>
-                        <td>{{ seat.Seats_Available }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-</body>
-</html>
+    .contact { font-size: 14.5px; }
+    .contact p + p { margin-top: 8px; }
+    .contact span { color: var(--ink-2); display: block; font-size: 13px; }
 
+    .lower { margin-top: 32px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+    table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+    td { padding: 11px 0; border-bottom: 1px solid var(--line); }
+    tr:last-child td { border-bottom: 0; }
+    td.s { width: 45%; }
+    .seatcell { display: grid; grid-template-columns: 1fr 40px; align-items: center; gap: 12px; }
+    .bar { height: 8px; background: #e8edf3; position: relative; }
+    .bar i { position: absolute; inset: 0 auto 0 0; background: var(--blue); }
+    .seatcell em { font-style: normal; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .zero em { color: var(--now); }
+    .muted { color: var(--ink-2); font-size: 14.5px; }
+    @media (max-width: 1100px) { .top, .lower { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .panel { padding: 20px; } }
+</style>
+{% endblock %}
+{% block page %}
+        <header class="head">
+            <a class="back" href="{% url 'college_list' %}">All institutes</a>
+            <h1 class="title">{{ college.College_Name }}</h1>
+            <p class="lead">{{ college.Address }}</p>
+            <a class="web" href="{{ college.Web }}" target="_blank" rel="noopener">{{ college.Web }}</a>
+        </header>
+
+        <main>
+            <div class="top">
+                <div class="pic"><img src="{{ college.College_Image_URL }}" alt="{{ college.College_Name }}"></div>
+                <div class="panel">
+                    <h2>Fees</h2>
+                    <dl class="rows">
+                        <div><dt>Tuition, per year</dt><dd>&#8377;{{ fees.tuition }}</dd></div>
+                        <div><dt>Hostel, per year</dt><dd>&#8377;{{ fees.hostel_min }} to &#8377;{{ fees.hostel_max }}</dd></div>
+                        <div><dt>Bus, per year</dt><dd>&#8377;{{ fees.bus }}</dd></div>
+                        <div><dt>Bus mandatory for day scholars</dt><dd>{{ college.Mand_Bus }}</dd></div>
+                        <div><dt>Separate mess bill each month</dt><dd>{{ college.Mess_Inc }}</dd></div>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="lower">
+                <div class="panel">
+                    <h2>Programmes and seats</h2>
+                    {% if seat_matrix %}
+                    <p class="muted">{{ seat_total }} seat{{ seat_total|pluralize }} across {{ seat_matrix|length }} programme{{ seat_matrix|length|pluralize }}.</p>
+                    <table>
+                        {% for seat in seat_matrix %}
+                        <tr>
+                            <td>{{ seat.Program }}</td>
+                            <td class="s{% if seat.Seats_Available == 0 %} zero{% endif %}"><div class="seatcell"><span class="bar"><i style="width: {% widthratio seat.Seats_Available max_seats 100 %}%"></i></span><em>{{ seat.Seats_Available }}</em></div></td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                    {% else %}
+                    <p class="muted">This college has not entered its seats yet.</p>
+                    {% endif %}
+                </div>
+
+                <div class="panel contact">
+                    <h2>Contact</h2>
+                    <p><span>Administrator</span>{{ college.Administrator_Name }}</p>
+                    <p><span>Email</span><a href="mailto:{{ college.Email_ID }}" style="color:var(--blue)">{{ college.Email_ID }}</a></p>
+                    <p><span>Phone</span>{{ college.Contact_Number }}</p>
+                </div>
+            </div>
+        </main>
+{% endblock %}
