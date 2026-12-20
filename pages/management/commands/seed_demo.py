@@ -30,6 +30,20 @@ YEAR_12 = date.today().year
 DEMO_DOCS_DIR = Path(settings.BASE_DIR) / 'demo_docs'
 SEED_PREFIX = 'seed_'
 
+# Student manual walkthrough: (screenshot file in media/media/photos, title, one-line explanation)
+STUDENT_MANUAL = [
+    ('manual_01_sign-in.png', 'Sign in', 'Enter your student ID and password on the home page. The portal takes you to your own area automatically.'),
+    ('manual_02_home.png', 'Your home page', 'See your rank, how far counselling has got, and the one thing you need to do next.'),
+    ('manual_03_rank-list.png', 'Common Rank List', 'Find your row, highlighted in orange. Search by name or student ID.'),
+    ('manual_04_seat-matrix.png', 'Seat Matrix', "Every college's seats by programme. Select a college name for its fees and contact details."),
+    ('manual_05_institute.png', 'Institute details', 'Compare tuition, hostel and bus fees, and see the seats on offer.'),
+    ('manual_06_choices.png', 'Choice Filling', 'Pick a college and programme for each choice. Use the arrows to put your favourite first.'),
+    ('manual_07_review.png', 'Review and submit', 'Check the order once more. Submitting is final.'),
+    ('manual_08_allotment.png', 'Allotment Order', 'See your seat, then accept it, move upward, or decline.'),
+    ('manual_09_previous.png', 'Previous Counselling Allotment', 'Closing ranks from earlier years show which colleges your rank could reach.'),
+    ('manual_10_profile.png', 'User Profile', 'Check your details and open the documents you uploaded.'),
+]
+
 # Fictional colleges, roughly from most to least sought after
 COLLEGES = [
     ('Kaveri Institute of Technology', 'Guindy, Chennai - 600025', 'Dr. R. Meenakshi', 85000, 'Yes', 'No'),
@@ -305,7 +319,11 @@ class Command(BaseCommand):
 
     def seed_manuals(self):
         photos = Path(settings.MEDIA_ROOT) / 'media' / 'photos'
-        for flag, pattern in ((0, 'Screenshot_from_2024-06-15_*.png'), (1, 'Screenshot_from_2024-06-17_*.png')):
-            shots = sorted(p for p in photos.glob(pattern) if p.stem.count('_') == 3)  # skip Django's suffixed copies
-            for step, shot in enumerate(shots, start=1):
-                image.objects.create(flag=flag, img=f'media/photos/{shot.name}', desc=f'Step {step}')
+        # Student manual: current screenshots, each with a "title\nexplanation" caption
+        for filename, title, text in STUDENT_MANUAL:
+            if (photos / filename).exists():
+                image.objects.create(flag=0, img=f'media/photos/{filename}', desc=f'{title}\n{text}')
+        # Institute manual: the older screenshots, captioned by step number
+        shots = sorted(p for p in photos.glob('Screenshot_from_2024-06-17_*.png') if p.stem.count('_') == 3)  # skip Django's suffixed copies
+        for step, shot in enumerate(shots, start=1):
+            image.objects.create(flag=1, img=f'media/photos/{shot.name}', desc=f'Step {step}')

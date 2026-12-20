@@ -209,8 +209,12 @@ def update_allotment(request):
 
 @student_required
 def view_manual(request):
-    imgs = image.objects.filter(flag=0).order_by('id')
-    return render(request,'stud_manual.html',{'images':imgs})
+    # Each caption is stored as "title\nexplanation"
+    steps = []
+    for img in image.objects.filter(flag=0).order_by('id'):
+        title, _, text = img.desc.partition('\n')
+        steps.append({'title': title, 'text': text, 'url': img.img.url})
+    return render(request,'stud_manual.html',{'steps': steps})
 
 def inr(amount):
     # 1234567 -> '12,34,567' (Indian digit grouping)

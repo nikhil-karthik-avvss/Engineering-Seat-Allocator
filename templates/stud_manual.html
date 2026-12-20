@@ -1,99 +1,119 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manual</title>
-    <style>
-        /* General styles */
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-        }
-        .container {
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 20px;
-            text-align: center;
-        }
-        h1 {
-            color: #333;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        p {
-            font-size: 16px;
-            line-height: 1.5;
-            text-align: center;
-        }
-        .image-item {
-            margin: 20px 0;
-            padding: 10px;
-            border: 1px solid #ddd;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            text-align: center;
-        }
-        .image-item img {
-            max-width: 100%;
-            display: block; /* Ensures images are displayed one below another */
-            margin: 0 auto; /* Centers images */
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        }
-        .image-item p {
-            margin-top: 10px;
-        }
+{% extends "student_base.html" %}
+{% block title %}Manual{% endblock %}
+{% block extra_css %}
+<style>
+    h2.t { font-family: var(--display); font-size: 24px; font-weight: 700; letter-spacing: -.4px; }
+    .sub { color: var(--ink-2); font-size: 14.5px; margin-top: 4px; max-width: 72ch; }
 
-        /* Navigation styles */
-        nav {
-            background-color: #333;
-            color: #fff;
-            padding: 10px;
-            text-align: center;
-        }
-        nav a {
-            color: #fff;
-            text-decoration: none;
-            margin: 0 10px;
-            transition: color 0.3s ease;
-            display: inline-block; /* Display as inline block to arrange sequentially */
-        }
-        nav a:hover {
-            color: #ffd700; /* Change color on hover */
-        }
-    </style>
-</head>
-<body>
-    <nav>
-    <a href="{% url 'home' %}">Home</a>
-    <a href="{% url 'user_profile' %}">User Profile</a>
-    <a href="{% url 'view_crl' %}">Common Rank List</a>
-    <a href="{% url 'view_sm' %}">Seat Matrix</a>
-    <a href="{% url 'choice' %}">Choice Filling</a>
-    <a href="{% url 'view_allotment_stud' %}">Allotment Order</a>
-    <a href="{% url 'view_manual' %}">Manual</a>
-    <a href="{% url 'college_list' %}">Institutes</a>
-    <a href="{% url 'prev_allotment' %}">Previous Counselling Allotment</a>
-    <a href="{% url 'curr_allotment' %}">Current Counselling Allotment</a>
-    <a href="{% url 'logout_stud' %}">Log-out</a>
-  </nav>
-    <div class="container">
-        <h1>Manual</h1>
-        <p>Welcome to the Engineering Seat Allocator manual. This manual provides detailed instructions and guidelines on how to use our seat allocation system effectively. You'll find step-by-step procedures, explanations of features, and visual aids to help you navigate through the application smoothly.</p>
+    /* The six stages */
+    .stages { list-style: none; margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; counter-reset: s; }
+    .stages li { counter-increment: s; position: relative; background: var(--sheet); border: 1px solid var(--line); padding: 20px 22px 18px 74px; }
+    .stages li::before { content: counter(s); position: absolute; left: 20px; top: 14px; font-family: var(--display); font-weight: 800; font-size: 40px; letter-spacing: -2px; color: var(--ink-2); opacity: .55; }
+    .stages b { display: block; font-size: 16px; }
+    .stages span { display: block; color: var(--ink-2); font-size: 14px; margin-top: 3px; }
+    .stages a { display: inline-block; margin-top: 10px; color: var(--blue); font-weight: 600; font-size: 14px; border-bottom: 1px solid currentColor; }
 
-        {% if images %}
-        <div class="image-container">
-            {% for img in images %}
-                <div class="image-item">
-                    <p>{{ img.desc }}</p>
-                    <img src="{{ img.img.url }}" alt="Manual Image">
+    @media (min-width: 1700px) {
+        .stages { grid-template-columns: repeat(6, 1fr); }
+        .stages li { padding: 16px 20px 18px; }
+        .stages li::before { position: static; display: block; font-size: 34px; margin-bottom: 2px; }
+    }
+
+    /* Tips band */
+    .tips { margin-top: 24px; background: var(--ink); color: #dbe4f1; padding: 26px 32px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .tips h3 { grid-column: 1 / -1; font-family: var(--display); font-size: 18px; color: #fff; margin-bottom: -10px; }
+    .tips p { font-size: 14.5px; line-height: 1.55; }
+    .tips b { color: #fff; }
+
+    /* Walkthrough */
+    .walk { margin-top: 56px; }
+    .cards { margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 24px; }
+    .card { background: var(--sheet); border: 1px solid var(--line); display: flex; flex-direction: column; }
+    .card button.shot { display: block; position: relative; width: 100%; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: #e8edf3; cursor: zoom-in; aspect-ratio: 16 / 10; overflow: hidden; }
+    .card button.shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; transition: transform .25s ease; }
+    .card button.shot:hover img { transform: scale(1.025); }
+    .card button.shot:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+    .num { position: absolute; left: 0; top: 0; background: var(--ink); color: #fff; font-family: var(--display); font-weight: 800; font-size: 18px; min-width: 40px; padding: 6px 12px; text-align: center; }
+    .zoom { position: absolute; right: 10px; bottom: 10px; background: rgba(14,34,56,.85); color: #fff; font-size: 12.5px; padding: 4px 10px; border-radius: 3px; opacity: 0; transition: opacity .15s; }
+    .card button.shot:hover .zoom, .card button.shot:focus-visible .zoom { opacity: 1; }
+    .card .txt { padding: 16px 22px 20px; }
+    .card h3 { font-family: var(--display); font-size: 18px; font-weight: 700; letter-spacing: -.2px; }
+    .card p { color: var(--ink-2); font-size: 14.5px; margin-top: 4px; }
+    .empty { color: var(--ink-2); margin-top: 16px; }
+
+    dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh; overflow: visible; }
+    dialog::backdrop { background: rgba(14,34,56,.82); }
+    dialog img { display: block; max-width: 94vw; max-height: 86vh; background: #fff; }
+    dialog .bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 8px; color: #fff; font-weight: 600; }
+    dialog button { background: #fff; border: 0; font: inherit; font-weight: 600; padding: 8px 16px; cursor: pointer; border-radius: 4px; }
+    @media (max-width: 900px) { .cards { grid-template-columns: 1fr; } .tips { padding: 22px; grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+{% block page %}
+        <header class="head">
+            <h1 class="title">Manual</h1>
+            <p class="lead">How counselling works, and how to use each part of the portal.</p>
+        </header>
+
+        <main>
+            <h2 class="t">The six stages</h2>
+            <p class="sub">Counselling moves through these stages in order. Your home page always shows which one is open.</p>
+            <ol class="stages">
+                <li><b>Registration</b><span>Create your account, enter your details and upload your documents. Marks are read from the QR code on your marksheet.</span></li>
+                <li><b>Common rank list</b><span>Verified students are ranked by cut-off, then Maths, Physics, Chemistry, and the older date of birth.</span><a href="{% url 'view_crl' %}">Open the rank list</a></li>
+                <li><b>Seat matrix</b><span>Colleges publish their seats by programme. Compare them with earlier years before you choose.</span><a href="{% url 'view_sm' %}">Open the seat matrix</a></li>
+                <li><b>Choice filling</b><span>List the colleges and programmes you want, most preferred first. The list is final once submitted.</span><a href="{% url 'choice' %}">Fill your choices</a></li>
+                <li><b>Seat allotment</b><span>Seats go out in rank order. You get the first choice on your list that still has a seat.</span><a href="{% url 'view_allotment_stud' %}">See your allotment</a></li>
+                <li><b>Upward movement and admission</b><span>Keep your seat or give it up to try for a higher choice. Then report to your final college.</span></li>
+            </ol>
+
+            <div class="tips">
+                <h3>Before you start</h3>
+                <p><b>Use an email you can open.</b> The one-time password for registration and password reset is sent there.</p>
+                <p><b>Match your documents exactly.</b> Your name, date of birth and parents' names must be the same as on your Aadhaar and marksheet, or verification fails.</p>
+                <p><b>Rank your choices carefully.</b> A programme you do not list cannot be allotted to you, and the order decides which one you get.</p>
+            </div>
+
+            <section class="walk">
+                <h2 class="t">Walkthrough</h2>
+                {% if steps %}
+                <p class="sub">The screens you will use, in the order you will meet them. Select a picture to see it full size.</p>
+                <div class="cards">
+                    {% for s in steps %}
+                    <article class="card">
+                        <button type="button" class="shot" data-src="{{ s.url }}" data-title="{{ s.title }}" aria-label="Enlarge step {{ forloop.counter }}: {{ s.title }}">
+                            <img src="{{ s.url }}" alt="Screenshot of {{ s.title }}" loading="lazy">
+                            <span class="num">{{ forloop.counter }}</span>
+                            <span class="zoom">Enlarge</span>
+                        </button>
+                        <div class="txt"><h3>{{ s.title }}</h3>{% if s.text %}<p>{{ s.text }}</p>{% endif %}</div>
+                    </article>
+                    {% endfor %}
                 </div>
-            {% endfor %}
-        </div>
-        {% else %}
-        <p>No images found.</p>
-        {% endif %}
-    </div>
-</body>
-</html>
+                {% else %}
+                <p class="empty">No walkthrough screenshots have been added yet.</p>
+                {% endif %}
+            </section>
 
+            <dialog id="zoom" aria-label="Enlarged screenshot">
+                <div class="bar"><span id="ztitle"></span><button type="button" id="close">Close</button></div>
+                <img id="big" alt="">
+            </dialog>
+        </main>
+
+        <script>
+            (function () {
+                var dlg = document.getElementById('zoom'), big = document.getElementById('big'), title = document.getElementById('ztitle');
+                document.addEventListener('click', function (e) {
+                    var b = e.target.closest('.shot');
+                    if (!b) return;
+                    big.src = b.getAttribute('data-src');
+                    big.alt = 'Screenshot of ' + b.getAttribute('data-title');
+                    title.textContent = b.getAttribute('data-title');
+                    dlg.showModal();
+                });
+                document.getElementById('close').addEventListener('click', function () { dlg.close(); });
+                dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+            })();
+        </script>
+{% endblock %}
