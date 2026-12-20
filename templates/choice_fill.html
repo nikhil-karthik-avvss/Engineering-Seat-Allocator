@@ -1,217 +1,212 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Choice Filling</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-        }
-        nav {
-            background-color: #333;
-            color: #fff;
-            padding: 10px;
-            text-align: center;
-        }
-        nav a {
-            color: #fff;
-            text-decoration: none;
-            margin: 0 10px;
-            transition: color 0.3s ease;
-            display: inline-block; /* Display as inline block to arrange sequentially */
-        }
-        nav a:hover {
-            color: #ffd700; /* Change color on hover */
-        }
-        .container {
-            padding: 20px;
-        }
-        @media screen and (max-width: 600px) {
-            .navbar a {
-                float: none;
-                display: block;
-                text-align: left;
-            }
-        }
-        form {
-            margin-top: 20px;
-        }
-        label {
-            display: block;
-            margin-bottom: 8px;
-        }
-        input[type="text"], select {
-            width: 100%;
-            padding: 8px;
-            margin-bottom: 12px;
-            box-sizing: border-box;
-        }
-        .add-course-btn {
-            background-color: #007bff;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            margin-bottom: 10px;
-            cursor: pointer;
-        }
-        .note-box {
-            border: 1px solid #ccc;
-            background-color: #f0f0f0;
-            padding: 15px;
-            margin-top: 20px;
-            border-radius: 5px;
-        }
-        .note-box p {
-            margin: 0;
-            color: #333;
-        }
-        .delete-btn {
-            background-color: #dc3545;
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            margin-left: 10px;
-            cursor: pointer;
-        }
-    </style>
-</head>
-<body>
+{% extends "student_base.html" %}
+{% block title %}Choice Filling{% endblock %}
+{% block extra_css %}
+<style>
+    .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+    .mine { text-align: right; }
+    .mine .n { font-family: var(--display); font-weight: 800; font-size: 56px; line-height: .95; letter-spacing: -2px; }
+    .mine p { font-size: 14px; color: var(--ink-2); margin-top: 6px; }
 
-<nav>
-    <a href="{% url 'home' %}">Home</a>
-    <a href="{% url 'user_profile' %}">User Profile</a>
-    <a href="{% url 'view_crl' %}">Common Rank List</a>
-    <a href="{% url 'view_sm' %}">Seat Matrix</a>
-    <a href="{% url 'choice' %}">Choice Filling</a>
-    <a href="{% url 'view_allotment_stud' %}">Allotment Order</a>
-    <a href="{% url 'view_manual' %}">Manual</a>
-    <a href="{% url 'college_list' %}">Institutes</a>
-    <a href="{% url 'prev_allotment' %}">Previous Counselling Allotment</a>
-    <a href="{% url 'curr_allotment' %}">Current Counselling Allotment</a>
-    <a href="{% url 'logout_stud' %}">Log-out</a>
-  </nav>
+    main { max-width: 1120px; }
+    .alert { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 12px 16px; font-size: 14.5px; margin-bottom: 20px; }
+    .alert:empty { display: none; }
+    .rules { background: var(--sheet); border: 1px solid var(--line); border-left: 4px solid var(--blue); padding: 16px 22px; margin-bottom: 26px; font-size: 14.5px; color: var(--ink-2); }
+    .rules b { color: var(--ink); }
 
-<div class="container">
-    <h1>Choice Filling</h1>
-    <div class="note-box">
-        <p>Select your preferred colleges and programs.</p>
-    </div>
-    <form action="{% url 'choice' %}" method="POST" id="choiceForm">
-        {% csrf_token %}
-        <div id="choice-container">
-            <div class="choice" id="choice-1">
-                <label for="college-id-1">Choice 1:</label>
-                <select name="college_id_1" id="college-id-1" class="college-id" onchange="clgName(this.value, 1)" required>
-                    <option value="">Select College</option>
-                    {% for college in clg_names %}
-                        <option value="{{ college.College_ID }}">{{ college.College_ID }}</option>
-                    {% endfor %}
-                </select>
+    ol#list { list-style: none; display: grid; gap: 14px; }
+    .row { display: grid; grid-template-columns: 52px minmax(0,1fr) minmax(0,1.5fr) auto; gap: 16px; align-items: end; background: var(--sheet); border: 1px solid var(--line); padding: 18px 20px; }
+    .row.bad { border-color: #dc2626; }
+    .no { font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: -1px; align-self: center; color: var(--ink-2); }
+    .row label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 5px; }
+    .row select { width: 100%; padding: 10px 12px; font: inherit; font-size: 14.5px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); }
+    .row select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(31,79,216,.15); }
+    .row select:disabled { background: #f3f4f6; color: #9aa6b6; }
+    .tools { display: flex; gap: 6px; }
+    .tools button { width: 38px; height: 38px; border: 1px solid var(--line); background: #fff; border-radius: 4px; cursor: pointer; display: grid; place-items: center; color: var(--ink); transition: background .15s, border-color .15s; }
+    .tools button:hover:not(:disabled) { background: #f3f6fb; border-color: var(--ink-2); }
+    .tools button:disabled { opacity: .35; cursor: default; }
+    .tools button.rm:hover:not(:disabled) { border-color: #dc2626; color: #dc2626; }
+    svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-                <label for="college-name-1">College Name:</label>
-                <input type="text" id="college-name-1" name="college_name_1" readonly>
+    .add { margin-top: 16px; background: none; border: 1px dashed var(--ink-2); color: var(--ink); font: inherit; font-weight: 600; font-size: 14.5px; padding: 12px 20px; cursor: pointer; width: 100%; transition: background .15s, border-color .15s; }
+    .add:hover { background: #fff; border-color: var(--blue); color: var(--blue); }
 
-                <label for="program-1">Program:</label>
-                <select name="program_1" id="program-1" class="program-choice" required>
-                    <option value="">Select Program</option>
-                </select>
-                <button type="button" class="delete-btn" onclick="removeChoice(1)">Remove choice</button>
-            </div>
-        </div>
-        <button type="button" class="add-course-btn" id="add-choice">Add another choice</button>
-        <input type="submit" value="Submit">
-    </form>
-</div>
+    .bar { position: sticky; bottom: 0; margin: 28px 0 -24px; padding: 16px 0; background: rgba(244,246,249,.96); border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .bar span { font-size: 14.5px; color: var(--ink-2); }
+    .btn { background: var(--now); color: #fff; border: 0; font: inherit; font-weight: 600; font-size: 14.5px; padding: 12px 26px; border-radius: 4px; cursor: pointer; transition: background .15s; }
+    .btn:hover { background: #c94a06; }
+    .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .btn.ghost:hover { background: #f3f6fb; }
 
-<script>
-    function clgName(clgId, count) {
-    var colleges = {
-        {% for college in colleges %}
-            "{{ college.College_ID }}": "{{ college.College_Name|escapejs }}",
-        {% endfor %}
-    };
+    dialog { margin: auto; border: 1px solid var(--line); padding: 0; max-width: 620px; width: calc(100% - 32px); background: #fff; color: var(--ink); }
+    dialog::backdrop { background: rgba(14,34,56,.55); }
+    dialog .in { padding: 28px 30px; }
+    dialog h2 { font-family: var(--display); font-size: 22px; letter-spacing: -.3px; }
+    dialog p { color: var(--ink-2); font-size: 14.5px; margin-top: 6px; }
+    dialog ol { margin: 18px 0 4px; padding-left: 0; list-style: none; max-height: 320px; overflow-y: auto; border-top: 1px solid var(--line); }
+    dialog li { display: grid; grid-template-columns: 34px 1fr; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+    dialog li b { font-family: var(--display); color: var(--ink-2); }
+    dialog li small { display: block; color: var(--ink-2); font-size: 13px; }
+    dialog .act { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
 
-    var clg = colleges[clgId] || "No name found for this ID";
-    var element = document.getElementById("college-name-" + count);
-    element.value = clg;
-
-    // Fetch programs based on college ID
-    fetch(`/account/get_programs/?college_id=${clgId}`)
-        .then(response => {
-            console.log('Response status:', response.status);
-            if (!response.ok) {
-                throw new Error('Network response was not ok');
-            }
-            return response.json();
-        })
-        .then(data => {
-            console.log('Fetched programs:', data);
-            var programSelect = document.getElementById("program-" + count);
-            programSelect.innerHTML = '<option value="">Select Program</option>';
-            data.programs.forEach(program => {
-                var alreadySelectedPrograms = document.querySelectorAll('.program-choice option:checked');
-                var programExists = Array.from(alreadySelectedPrograms).some(option => option.value === program.Program);
-                if (!programExists) {
-                    programSelect.innerHTML += `<option value="${program.Program}">${program.Program}</option>`;
-                }
-            });
-        })
-        .catch(error => {
-            console.error('Error fetching programs:', error);
-        });
-}
-
-
-    function removeChoice(choiceNumber) {
-        const choiceContainer = document.getElementById('choice-container');
-        const choiceToRemove = document.getElementById('choice-' + choiceNumber);
-        if (choiceToRemove) {
-            choiceToRemove.remove();
-            // Renumber choices after the deleted choice
-            const remainingChoices = choiceContainer.querySelectorAll('.choice');
-            remainingChoices.forEach((choice, index) => {
-                const newChoiceNumber = index + 1;
-                choice.querySelector('label').innerText = 'Choice ' + newChoiceNumber + ':';
-                choice.querySelector('.delete-btn').setAttribute('onclick', 'removeChoice(' + newChoiceNumber + ')');
-                choice.id = 'choice-' + newChoiceNumber;
-                choice.querySelector('.college-id').name = 'college_id_' + newChoiceNumber;
-                choice.querySelector('.college-id').id = 'college-id-' + newChoiceNumber;
-                choice.querySelector('.college-id').setAttribute('onchange', 'clgName(this.value, ' + newChoiceNumber + ')');
-                choice.querySelector('input[type="text"]').name = 'college_name_' + newChoiceNumber;
-                choice.querySelector('input[type="text"]').id = 'college-name-' + newChoiceNumber;
-                choice.querySelector('.program-choice').name = 'program_' + newChoiceNumber;
-                choice.querySelector('.program-choice').id = 'program-' + newChoiceNumber;
-            });
-        }
+    @media (max-width: 900px) {
+        .mine { text-align: left; }
+        .row { grid-template-columns: 1fr; gap: 12px; }
+        .no { font-size: 22px; }
+        .tools { justify-content: flex-end; }
+        .bar { margin: 24px 0 -16px; padding: 14px 0; }
     }
+</style>
+{% endblock %}
+{% block page %}
+        <header class="head">
+            <div>
+                <h1 class="title">Choice Filling</h1>
+                <p class="lead">List the college and programme combinations you want, most preferred first.</p>
+            </div>
+            {% if student.Rank %}<div class="mine"><div class="n">{{ student.Rank }}</div><p>Your common rank</p></div>{% endif %}
+        </header>
 
-    document.getElementById('add-choice').addEventListener('click', function () {
-        const choiceCount = document.querySelectorAll('.choice').length + 1;
-        const newChoice = document.createElement('div');
-        newChoice.className = 'choice';
-        newChoice.id = 'choice-' + choiceCount;
-        newChoice.innerHTML = `
-            <label for="college-id-${choiceCount}">Choice ${choiceCount}:</label>
-            <select name="college_id_${choiceCount}" id="college-id-${choiceCount}" class="college-id" onchange="clgName(this.value, ${choiceCount})" required>
-                <option value="">Select College</option>
-                ${document.querySelector('.college-id').innerHTML}
-            </select>
+        <main>
+            <div class="alert" role="alert" id="alert">{% if error %}None of your choices could be saved. Pick at least one college and programme from the seat matrix.{% endif %}</div>
 
-            <label for="college-name-${choiceCount}">College Name:</label>
-            <input type="text" id="college-name-${choiceCount}" name="college_name_${choiceCount}" readonly>
+            <div class="rules">
+                Seats are given in rank order. When your turn comes, you get the <b>first choice on your list that still has a seat</b>, so put your most preferred option first.
+                You can list as many choices as you like. <b>You cannot change the list after you submit it.</b>
+            </div>
 
-            <label for="program-${choiceCount}">Program:</label>
-            <select name="program_${choiceCount}" id="program-${choiceCount}" class="program-choice" required>
-                <option value="">Select Program</option>
-            </select>
-            <button type="button" class="delete-btn" onclick="removeChoice(${choiceCount})">Remove choice</button>
-        `;
-        document.getElementById('choice-container').appendChild(newChoice);
-    });
-</script>
+            <form method="post" id="form" novalidate>
+                {% csrf_token %}
+                <ol id="list"></ol>
+                <button type="button" class="add" id="add">Add another choice</button>
 
-</body>
-</html>
+                <div class="bar">
+                    <span id="summary"></span>
+                    <button type="submit" class="btn">Review and submit</button>
+                </div>
+            </form>
+
+            <dialog id="confirm" aria-labelledby="ctitle">
+                <div class="in">
+                    <h2 id="ctitle">Submit this choice list?</h2>
+                    <p>This is final. You will not be able to edit, add or remove choices afterwards.</p>
+                    <ol id="review"></ol>
+                    <div class="act">
+                        <button type="button" class="btn ghost" id="back">Go back</button>
+                        <button type="button" class="btn" id="final">Submit final list</button>
+                    </div>
+                </div>
+            </dialog>
+        </main>
+
+        {{ matrix|json_script:"matrix" }}
+        <script>
+        (function () {
+            var matrix = JSON.parse(document.getElementById('matrix').textContent);
+            var ids = Object.keys(matrix).sort(function (a, b) { return matrix[a].name.localeCompare(matrix[b].name); });
+            var list = document.getElementById('list'), form = document.getElementById('form');
+            var summary = document.getElementById('summary'), alertBox = document.getElementById('alert');
+            var dlg = document.getElementById('confirm');
+            var up = '<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>';
+            var down = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+            var x = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+            function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+            function addRow() {
+                var li = document.createElement('li');
+                li.className = 'row';
+                var opts = '<option value="">Select a college</option>' + ids.map(function (id) {
+                    return '<option value="' + id + '">' + esc(matrix[id].name) + '</option>';
+                }).join('');
+                li.innerHTML =
+                    '<div class="no"></div>' +
+                    '<div><label>College</label><select class="c">' + opts + '</select></div>' +
+                    '<div><label>Programme</label><select class="p" disabled><option value="">Select a college first</option></select></div>' +
+                    '<div class="tools"><button type="button" class="u" aria-label="Move up">' + up + '</button>' +
+                    '<button type="button" class="d" aria-label="Move down">' + down + '</button>' +
+                    '<button type="button" class="rm" aria-label="Remove choice">' + x + '</button></div>';
+                list.appendChild(li);
+                refresh();
+                return li;
+            }
+
+            function fillPrograms(li) {
+                var c = li.querySelector('.c').value, p = li.querySelector('.p');
+                if (!c) { p.disabled = true; p.innerHTML = '<option value="">Select a college first</option>'; return; }
+                p.disabled = false;
+                p.innerHTML = '<option value="">Select a programme</option>' + matrix[c].programs.map(function (pr) {
+                    return '<option value="' + esc(pr.name) + '">' + esc(pr.name) + (pr.seats ? ' (' + pr.seats + (pr.seats === 1 ? ' seat)' : ' seats)') : ' (no seats)') + '</option>';
+                }).join('');
+            }
+
+            function rows() { return Array.prototype.slice.call(list.children); }
+
+            // Number the rows, enable/disable controls and block duplicate programmes
+            function refresh() {
+                var all = rows();
+                all.forEach(function (li, i) {
+                    li.querySelector('.no').textContent = i + 1;
+                    li.querySelector('.u').disabled = i === 0;
+                    li.querySelector('.d').disabled = i === all.length - 1;
+                    li.querySelector('.rm').disabled = all.length === 1;
+                    li.classList.remove('bad');
+                    var c = li.querySelector('.c').value;
+                    Array.prototype.forEach.call(li.querySelectorAll('.p option'), function (o) {
+                        if (!o.value) return;
+                        o.disabled = all.some(function (other) {
+                            return other !== li && other.querySelector('.c').value === c && other.querySelector('.p').value === o.value;
+                        });
+                    });
+                });
+                var done = all.filter(function (li) { return li.querySelector('.c').value && li.querySelector('.p').value; }).length;
+                summary.textContent = done + (done === 1 ? ' choice' : ' choices') + ' ready';
+            }
+
+            list.addEventListener('change', function (e) {
+                var li = e.target.closest('.row');
+                if (e.target.classList.contains('c')) fillPrograms(li);
+                alertBox.textContent = '';
+                refresh();
+            });
+            list.addEventListener('click', function (e) {
+                var b = e.target.closest('button');
+                if (!b) return;
+                var li = b.closest('.row');
+                if (b.classList.contains('rm')) li.remove();
+                else if (b.classList.contains('u') && li.previousElementSibling) list.insertBefore(li, li.previousElementSibling);
+                else if (b.classList.contains('d') && li.nextElementSibling) list.insertBefore(li.nextElementSibling, li);
+                refresh();
+            });
+            document.getElementById('add').addEventListener('click', function () { addRow().querySelector('.c').focus(); });
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var bad = rows().filter(function (li) { return !(li.querySelector('.c').value && li.querySelector('.p').value); });
+                if (bad.length === rows().length) { alertBox.textContent = 'Choose a college and programme for at least one choice.'; return; }
+                if (bad.length) {
+                    bad.forEach(function (li) { li.classList.add('bad'); });
+                    alertBox.textContent = 'Choose a college and programme for each highlighted choice, or remove it.';
+                    bad[0].scrollIntoView({block: 'center'});
+                    return;
+                }
+                document.getElementById('review').innerHTML = rows().map(function (li, i) {
+                    var c = li.querySelector('.c');
+                    return '<li><b>' + (i + 1) + '</b><span>' + esc(c.options[c.selectedIndex].text) + '<small>' + esc(li.querySelector('.p').value) + '</small></span></li>';
+                }).join('');
+                dlg.showModal();
+            });
+            document.getElementById('back').addEventListener('click', function () { dlg.close(); });
+            document.getElementById('final').addEventListener('click', function () {
+                // Name the fields in list order, as the server expects (college_id_N, program_N)
+                rows().forEach(function (li, i) {
+                    li.querySelector('.c').name = 'college_id_' + (i + 1);
+                    li.querySelector('.p').name = 'program_' + (i + 1);
+                });
+                form.submit();
+            });
+
+            addRow();
+        })();
+        </script>
+{% endblock %}

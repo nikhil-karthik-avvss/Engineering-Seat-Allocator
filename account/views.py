@@ -142,70 +142,42 @@ def view_crl(request):
 
 @student_required
 def choice(request):
-    rank = request.session.get('rank')
     sid = request.session.get('uname')
-    print(request.session.items())
-    already_filled = ChoiceListTable.objects.filter(Student_ID=sid).exists()
-    if(request.method == 'POST' and not already_filled and Set.objects.first().Allow_CF == 1):
-        selected_choices = {}
-        num = 0  # Initialize the choice number counter
+    student = get_object_or_404(Student, Student_ID=sid)
+    setv = Set.objects.first()
+    my_choices = ChoiceListTable.objects.filter(Student_ID=sid).order_by('Choice_Number')
 
-# Retrieve the session user ID
-        sid = request.session.get('uname')
-        print(f"Session User ID: {sid}")
+    # Choices are final once submitted
+    if my_choices.exists():
+        return render(request, 'choice_show.html', {'choices': my_choices})
+    if setv.Allow_CF != 1:
+        return render(request, 'deny_cf.html')
 
-# Iterate over the POST items
-        for key, value in request.POST.items():
-            if key.startswith('college_id_'):
-                num += 1  # Increment choice number for each valid choice
-                choice_number = key.split('_')[-1]
-                college_name_key = f'college_name_{choice_number}'
-                program_key = f'program_{choice_number}'
+    # Every valid (college, programme) pair, with the college name taken from the seat matrix
+    seats = {(r.College_ID, r.Program): r for r in SeatMatrix.objects.all()}
 
-        # Check if the related fields exist
-                if college_name_key in request.POST and program_key in request.POST:
-                    selected_choices[num] = {
-                        'college_id': value,
-                        'college_name': request.POST.get(college_name_key),
-                        'program': request.POST.get(program_key)
-                    }
-                    print(f"Processed choice {num}: {selected_choices[num]}")
-                else:
-                    print(f"Missing fields for choice number {choice_number}")
+    if request.method == 'POST':
+        # The form posts college_id_N / program_N for each choice, in the order chosen
+        numbers = sorted(int(k.rsplit('_', 1)[1]) for k in request.POST if k.startswith('college_id_') and k.rsplit('_', 1)[1].isdigit())
+        picked, seen = [], set()
+        for n in numbers:
+            cid, program = request.POST.get(f'college_id_{n}', ''), request.POST.get(f'program_{n}', '')
+            row = seats.get((int(cid), program)) if cid.isdigit() else None
+            if row is not None and (row.College_ID, row.Program) not in seen:
+                seen.add((row.College_ID, row.Program))
+                picked.append(row)
+        if picked:
+            for cn, row in enumerate(picked, start=1):
+                ChoiceListTable.objects.create(Student_Rank=student.Rank or 0, Student_ID=int(sid), College=row.College_Name,
+                                               Program=row.Program, Choice_Number=cn, College_ID=row.College_ID)
+            return render(request, 'choice_show.html', {'choices': ChoiceListTable.objects.filter(Student_ID=sid).order_by('Choice_Number')})
 
-# Debug output for selected choices
-        print(f"Selected Choices: {selected_choices}")
-
-# Create and save ChoiceListTable objects
-        for cn, choice in selected_choices.items():
-            choice_obj = ChoiceListTable(
-            Student_Rank=rank,
-            Student_ID=int(sid),
-            College=choice['college_name'],
-            Program=choice['program'],
-            Choice_Number=cn,  # Use the incremented choice number
-            College_ID=int(choice['college_id'])
-        )
-            choice_obj.save()
-            print(f"Saved choice {cn} to the database")
-            #print(selected_choices.keys())
-            
-        choice_obj = ChoiceListTable.objects.filter(Student_ID=sid)
-        return render(request,'choice_show.html',{'choices':choice_obj})
-    all_records = SeatMatrix.objects.all()
-    clg_names = SeatMatrix.objects.values('College_ID').distinct()
-    print(clg_names)
-    for rec in all_records:
-        print(rec.College_ID)
-    choice_obj = ChoiceListTable.objects.filter(Student_ID=sid)
-    if(choice_obj):
-        return render(request,'choice_show.html',{'choices':choice_obj})
-    else:
-        setv = Set.objects.first()
-        if(setv.Allow_CF==1):
-            return render(request,'choice_fill.html',{'colleges':all_records,'clg_names':clg_names})
-        else:
-            return render(request,'deny_cf.html')
+    # Seat matrix as {college_id: {name, programs: [{name, seats}]}} for the form's dropdowns
+    matrix = {}
+    for row in sorted(seats.values(), key=lambda r: (r.College_Name, r.Program)):
+        c = matrix.setdefault(str(row.College_ID), {'name': row.College_Name, 'programs': []})
+        c['programs'].append({'name': row.Program, 'seats': row.Seats_Available})
+    return render(request, 'choice_fill.html', {'matrix': matrix, 'student': student, 'error': request.method == 'POST'})
 
 def get_college_name(request):
     college_id = request.GET.get('college_id')
