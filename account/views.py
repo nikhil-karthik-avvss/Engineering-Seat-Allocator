@@ -278,11 +278,14 @@ def prev_allotment(request):
 @student_required
 def curr_allotment(request):
     setv = Set.objects.first()
-    if(setv.Show_Allotted==1):
-        stud = Student.objects.exclude(Rank=0).order_by('Rank')
-        return render(request, 'curr_allotment_stud.html',{'students':stud})
-    else:
+    if setv.Show_Allotted != 1:
         return render(request, 'deny_allotment.html')
-
-
-
+    students = list(Student.objects.exclude(Rank=0).order_by('Rank'))
+    seated = [s for s in students if s.Allotted_College not in NO_SEAT]
+    return render(request, 'curr_allotment_stud.html', {
+        'students': students,
+        'seated': len(seated),
+        'colleges': sorted({s.Allotted_College for s in seated}),
+        'final': setv.ReAllot == 1,
+        'no_seat': NO_SEAT,
+    })

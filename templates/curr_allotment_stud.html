@@ -1,105 +1,107 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>College List</title>
-    <style>
-        /* General styles */
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-        }
-        .container {
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        h1 {
-            color: #333;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 20px;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
-            text-align: left;
-        }
-        th {
-            background-color: #333;
-            color: #fff;
-        }
-        tr:nth-child(even) {
-            background-color: #f2f2f2;
-        }
-        tr:hover {
-            background-color: #ddd;
-        }
+{% extends "student_base.html" %}
+{% block title %}Current Counselling Allotment{% endblock %}
+{% block extra_css %}
+<style>
+    .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+    .stats { display: flex; gap: 36px; }
+    .stats strong { display: block; font-family: var(--display); font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: -1.5px; }
+    .stats span { font-size: 13.5px; color: var(--ink-2); }
+    .tag { display: inline-block; margin-top: 12px; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 3px; border: 1px solid; }
+    .tag.final { color: var(--done); border-color: #99d5cf; background: #f0fdfa; }
+    .tag.r1 { color: var(--now); border-color: #f7c6a6; background: #fff4ec; }
 
-        /* Navigation styles */
-        nav {
-            background-color: #333;
-            color: #fff;
-            padding: 10px;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        nav a {
-            color: #fff;
-            text-decoration: none;
-            margin: 0 10px;
-            transition: color 0.3s ease;
-            display: inline-block;
-        }
-        nav a:hover {
-            color: #ffd700;
-        }
-    </style>
-</head>
-<body>
-    <nav>
-    <a href="{% url 'home' %}">Home</a>
-    <a href="{% url 'user_profile' %}">User Profile</a>
-    <a href="{% url 'view_crl' %}">Common Rank List</a>
-    <a href="{% url 'view_sm' %}">Seat Matrix</a>
-    <a href="{% url 'choice' %}">Choice Filling</a>
-    <a href="{% url 'view_allotment_stud' %}">Allotment Order</a>
-    <a href="{% url 'view_manual' %}">Manual</a>
-    <a href="{% url 'college_list' %}">Institutes</a>
-    <a href="{% url 'prev_allotment' %}">Previous Counselling Allotment</a>
-    <a href="{% url 'curr_allotment' %}">Current Counselling Allotment</a>
-    <a href="{% url 'logout_stud' %}">Log-out</a>
-  </nav>
-    <div class="container">
-        <h1>Allotment List</h1>
-        <table>
-            <thead>
-                <tr>
-                    <th>Rank</th>
-                    <th>Student ID</th>
-                    <th>Student Name</th>
-                    <th>Allotted College</th>
-                    <th>Allotted Course</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for stud in students %}
-                <tr>
-                    <td>{{ stud.Rank }}</td>
-                    <td>{{ stud.Student_ID }}</td>
-                    <td>{{ stud.Name }}</td>
-                    <td>{{ stud.Allotted_College }}</td>
-                    <td>{{ stud.Allotted_Course }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</body>
-</html>
+    .tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+    .tools input, .tools select { padding: 11px 14px; font: inherit; font-size: 15px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); }
+    .tools input { flex: 1; min-width: 220px; max-width: 380px; }
+    .tools select { max-width: 320px; }
+    .tools input:focus, .tools select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(31,79,216,.15); }
+    .count { margin-left: auto; font-size: 14px; color: var(--ink-2); }
+    .mine { font-size: 14px; color: var(--blue); font-weight: 600; border-bottom: 1px solid currentColor; }
+
+    .wrap { background: var(--sheet); border: 1px solid var(--line); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+    th { position: sticky; top: 0; background: #eef2f7; text-align: left; font-weight: 600; font-size: 13.5px; color: var(--ink-2); padding: 12px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #f7f9fc; }
+    td.rk { font-family: var(--display); font-weight: 800; font-size: 18px; width: 80px; }
+    td.nm { font-weight: 500; }
+    td.no { color: var(--ink-2); }
+    td.id { white-space: nowrap; }
+    tr.me { background: #fff4ec; box-shadow: inset 4px 0 0 var(--now); }
+    tr.me:hover { background: #ffeee2; }
+    .you { margin-left: 10px; font-size: 12px; font-weight: 600; color: var(--now); border: 1px solid var(--now); border-radius: 3px; padding: 1px 7px; vertical-align: 2px; }
+    .none { display: none; padding: 40px 16px; text-align: center; color: var(--ink-2); }
+    @media (max-width: 900px) { .hide-s { display: none; } .stats { gap: 24px; } .count { margin-left: 0; } }
+</style>
+{% endblock %}
+{% block page %}
+        <header class="head">
+            <div>
+                <h1 class="title">Current Counselling Allotment</h1>
+                <p class="lead">Every student's allotment this year, in rank order.</p>
+                <span class="tag {% if final %}final{% else %}r1{% endif %}">{% if final %}Final: round 2 published{% else %}Round 1: may change in round 2{% endif %}</span>
+            </div>
+            <div class="stats">
+                <div><strong>{{ students|length }}</strong><span>Students</span></div>
+                <div><strong>{{ seated }}</strong><span>With a seat</span></div>
+            </div>
+        </header>
+
+        <main>
+            <div class="tools">
+                <input type="search" id="q" placeholder="Search by name, ID or programme" aria-label="Search the allotment list" autocomplete="off">
+                <select id="college" aria-label="Filter by college">
+                    <option value="">All colleges</option>
+                    {% for c in colleges %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+                </select>
+                <a class="mine" id="mine" href="#me" hidden>Jump to your row</a>
+                <div class="count" id="count" aria-live="polite"></div>
+            </div>
+
+            <div class="wrap">
+                <table>
+                    <thead>
+                        <tr><th>Rank</th><th class="hide-s">Student ID</th><th>Name</th><th>College</th><th>Programme</th></tr>
+                    </thead>
+                    <tbody id="rows">
+                        {% for s in students %}
+                        <tr{% if s.Student_ID == request.session.uname %} class="me" id="me"{% endif %} data-college="{% if s.Allotted_College not in no_seat %}{{ s.Allotted_College }}{% endif %}">
+                            <td class="rk">{{ s.Rank }}</td>
+                            <td class="id hide-s">{{ s.Student_ID }}</td>
+                            <td class="nm">{{ s.Name }}{% if s.Student_ID == request.session.uname %}<span class="you">You</span>{% endif %}</td>
+                            {% if s.Allotted_College == s.Allotted_Course or s.Allotted_College in no_seat %}
+                            <td class="no" colspan="2">{% if s.Allotted_College == 'TBD' %}Not allotted{% else %}{{ s.Allotted_College }}{% endif %}</td>
+                            {% else %}
+                            <td>{{ s.Allotted_College }}</td><td>{{ s.Allotted_Course }}</td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="none" id="none">No student matches your search.</div>
+            </div>
+        </main>
+
+        <script>
+            (function () {
+                var rows = Array.prototype.slice.call(document.querySelectorAll('#rows tr'));
+                var q = document.getElementById('q'), sel = document.getElementById('college');
+                var count = document.getElementById('count'), none = document.getElementById('none');
+                function update() {
+                    var term = q.value.trim().toLowerCase(), col = sel.value, shown = 0;
+                    rows.forEach(function (r) {
+                        var hit = (!term || r.textContent.toLowerCase().indexOf(term) !== -1) && (!col || r.getAttribute('data-college') === col);
+                        r.style.display = hit ? '' : 'none';
+                        if (hit) shown++;
+                    });
+                    count.textContent = (term || col) ? shown + ' of ' + rows.length + ' shown' : rows.length + ' students';
+                    none.style.display = shown ? 'none' : 'block';
+                }
+                q.addEventListener('input', update);
+                sel.addEventListener('change', update);
+                update();
+                if (document.getElementById('me')) document.getElementById('mine').hidden = false;
+            })();
+        </script>
+{% endblock %}
