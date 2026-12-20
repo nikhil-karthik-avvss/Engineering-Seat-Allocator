@@ -1,54 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student home | Engineering Seat Allocator</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --paper: #f4f6f9;
-            --sheet: #ffffff;
-            --ink: #0e2238;
-            --ink-2: #4a5b70;
-            --line: #d5dce6;
-            --blue: #1f4fd8;
-            --done: #0f766e;
-            --now: #e8590c;
-            --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
-            --body: 'Public Sans', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: var(--body); background: var(--paper); color: var(--ink); line-height: 1.5; min-height: 100vh; display: grid; grid-template-columns: 264px 1fr; }
-        a { color: inherit; text-decoration: none; }
-        a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-
-        /* Sidebar */
-        aside { background: var(--ink); color: #c4d0e0; padding: 28px 0 24px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
-        .brand { font-family: var(--display); font-weight: 800; font-size: 20px; line-height: 1.15; color: #fff; padding: 0 28px 24px; letter-spacing: -.2px; }
-        .brand small { display: block; font-family: var(--body); font-weight: 400; font-size: 12.5px; color: #8fa3bd; margin-top: 6px; letter-spacing: 0; }
-        .group { padding: 10px 0; }
-        .group h2 { font-size: 12.5px; font-weight: 500; color: #7f93ae; padding: 0 28px 6px; }
-        aside nav a { display: block; padding: 8px 28px; font-size: 14.5px; border-left: 3px solid transparent; transition: background .15s, color .15s; }
-        aside nav a:hover { background: rgba(255,255,255,.06); color: #fff; }
-        aside nav a.current { color: #fff; font-weight: 600; border-left-color: var(--now); background: rgba(255,255,255,.07); }
-        .out { margin: auto 28px 0; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.14); }
-        .out a { display: inline-block; font-size: 14.5px; color: #fff; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.4); }
-        .out a:hover { border-bottom-color: #fff; }
-
-        /* Header: drafting grid */
-        .head {
-            padding: 48px 56px 40px;
-            background-color: var(--paper);
-            background-image:
-                linear-gradient(to right, rgba(31,79,216,.07) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(31,79,216,.07) 1px, transparent 1px);
-            background-size: 32px 32px;
-            border-bottom: 1px solid var(--line);
-            display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap;
-        }
+{% extends "student_base.html" %}
+{% block title %}Student home{% endblock %}
+{% block extra_css %}
+<style>
+        /* Header layout (home) */
+        .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
         .who { display: flex; align-items: center; gap: 28px; }
         .photo { width: 112px; height: 140px; flex: none; object-fit: cover; border: 1px solid var(--line); outline: 4px solid #fff; background: #e8edf3; box-shadow: 0 0 0 5px rgba(31,79,216,.14); }
         .photo.blank { display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 36px; color: var(--ink-2); }
@@ -60,7 +15,6 @@
         .rank .n.none { font-size: 22px; letter-spacing: -.3px; color: var(--ink-2); line-height: 1.2; font-weight: 700; }
         .rank p { margin-top: 8px; font-size: 14px; color: var(--ink-2); }
 
-        main { padding: 40px 56px 64px; }
         .layout { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(320px, 1fr); gap: 40px; align-items: start; }
         .choices { margin-top: 28px; background: var(--sheet); border: 1px solid var(--line); padding: 26px 28px; }
         .choices header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 8px; }
@@ -126,16 +80,6 @@
             .side { grid-template-columns: 1fr 1fr; }
         }
         @media (max-width: 900px) {
-            body { grid-template-columns: 1fr; }
-            aside { position: static; height: auto; padding: 18px 0 0; }
-            .brand { padding: 0 20px 12px; }
-            aside nav { display: flex; flex-wrap: nowrap; overflow-x: auto; padding: 0 12px; border-top: 1px solid rgba(255,255,255,.12); }
-            .group { display: flex; padding: 0; }
-            .group h2 { display: none; }
-            aside nav a { white-space: nowrap; padding: 12px 12px; border-left: 0; border-bottom: 3px solid transparent; }
-            aside nav a.current { border-bottom-color: var(--now); }
-            .out { margin: 0; padding: 10px 20px; border-top: 1px solid rgba(255,255,255,.12); }
-            .head, main { padding-left: 20px; padding-right: 20px; }
             .rank { text-align: left; }
             .photo { width: 84px; height: 105px; }
             .who { gap: 18px; }
@@ -150,38 +94,10 @@
             .snap div:nth-child(3) { border-left: 0; }
             .snap div:nth-child(n+3) { border-top: 1px solid var(--line); }
         }
-    </style>
-</head>
-<body>
-    <aside>
-        <div class="brand">Engineering Seat Allocator<small>Student portal</small></div>
-        <nav aria-label="Main">
-            <div class="group">
-                <a class="current" href="{% url 'home' %}" aria-current="page">Home</a>
-            </div>
-            <div class="group">
-                <h2>Counselling</h2>
-                <a href="{% url 'view_crl' %}">Common Rank List</a>
-                <a href="{% url 'view_sm' %}">Seat Matrix</a>
-                <a href="{% url 'choice' %}">Choice Filling</a>
-                <a href="{% url 'view_allotment_stud' %}">Allotment Order</a>
-            </div>
-            <div class="group">
-                <h2>Explore</h2>
-                <a href="{% url 'college_list' %}">Institutes</a>
-                <a href="{% url 'prev_allotment' %}">Previous Counselling Allotment</a>
-                <a href="{% url 'curr_allotment' %}">Current Counselling Allotment</a>
-            </div>
-            <div class="group">
-                <h2>Account</h2>
-                <a href="{% url 'user_profile' %}">User Profile</a>
-                <a href="{% url 'view_manual' %}">Manual</a>
-            </div>
-        </nav>
-        <div class="out"><a href="{% url 'logout_stud' %}">Log-out</a></div>
-    </aside>
-
-    <div>
+    
+</style>
+{% endblock %}
+{% block page %}
         <header class="head">
             <div class="who">
                 <div>
@@ -283,6 +199,4 @@
             </section>
           </div>
         </main>
-    </div>
-</body>
-</html>
+{% endblock %}
