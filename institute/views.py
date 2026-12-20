@@ -1,10 +1,12 @@
 from django.shortcuts import render, redirect
+from account.views import inr
 from pages.models import Institute, SeatMatrix, Student, Set, RankList, image
 from django.db.models import Count
 from django.db.models import F
 from django.db.models.functions import Coalesce
 import random
-from django.contrib.auth import logout as auth_logout
+from django.contrib import messages
+from django.views.decorators.cache import never_cache
 
 # Create your views here.
 from functools import wraps
@@ -20,62 +22,59 @@ def institute_required(view):
             institute = Institute.objects.get(College_ID=request.session['uname'])
             request.session['c_id'] = institute.College_ID
             request.session['clg_name'] = institute.College_Name
-        return view(request, *args, **kwargs)
+        return never_cache(view)(request, *args, **kwargs)
     return wrapper
 
 @institute_required
 def institute_home(request):
-    uname = request.session.get('uname')
-    pasw = request.session.get('pasw')
-    institute = Institute.objects.filter(College_ID=uname, Password=pasw).first()
-    if institute is not None:
-        request.session['c_id'] = institute.College_ID
-        request.session['clg_name'] = institute.College_Name
-        request.session['adr'] = institute.Address
-        request.session['admin'] = institute.Administrator_Name
-        request.session['email'] = institute.Email_ID
-        request.session['contact'] = institute.Contact_Number
-        #request.session['certificate'] = institute.Certificate.url
-        request.session['flag'] = institute.Flag
-        setv = Set.objects.first()
-        data = {
-        'registration': 'not-started',
-        'commonRankList': 'not-started',
-        'seatMatrix': 'not-started',
-        'choiceFilling': 'not-started',
-        'seatAllotment': 'not-started',
-        'admission': 'not-started'
-        }
-        if(setv.Allow_Register==1):
-            data['registration']='in-progress'
-        else:
-            data['registration']='not-started'
-        if(setv.Allow_CRL==1):
-            data['registration']='completed'
-            data['commonRankList']='completed'
-        if(setv.Allow_SM==1):
-            data['registration']='completed'
-            data['seatMatrix']='completed'
-        if(setv.Allow_CF==1):
-            data['registration']='completed'
-            data['seatMatrix']='completed'
-            data['choiceFilling']='in-progress'
-        if(setv.Show_Allotted==1):
-            data['registration']='completed'
-            data['choiceFilling']='completed'
-            data['seatAllotment']='completed'
-            data['admission']='completed'
-            request.session['step_status'] = data
-        return render(request, 'institute_home.html',{'step_status': data})
-    else:
-        # Handle case where no institute is found
-        # For example, redirect to a login page with an error message
+    institute = Institute.objects.filter(College_ID=request.session.get('uname')).first()
+    if institute is None:
         return redirect("index")
+    setv = Set.objects.first()
+    data = {k: 'not-started' for k in ('registration', 'commonRankList', 'seatMatrix', 'choiceFilling', 'seatAllotment', 'admission')}
+    if setv.Allow_Register == 1:
+        data['registration'] = 'in-progress'
+    if setv.Allow_CRL == 1:
+        data['registration'] = data['commonRankList'] = 'completed'
+    if setv.Allow_SM == 1:
+        data['registration'] = data['seatMatrix'] = 'completed'
+    if setv.Allow_CF == 1:
+        data['registration'] = data['seatMatrix'] = 'completed'
+        data['choiceFilling'] = 'in-progress'
+    if setv.Show_Allotted == 1:
+        data['registration'] = data['choiceFilling'] = data['seatAllotment'] = data['admission'] = 'completed'
+    order = ['registration', 'commonRankList', 'seatMatrix', 'choiceFilling', 'seatAllotment', 'admission']
+    done = sum(1 for k in order if data[k] == 'completed')
+
+    matrix = list(SeatMatrix.objects.filter(College_ID=institute.College_ID).order_by('Program'))
+    published = setv.Show_Allotted == 1
+    allotted = Student.objects.filter(Allotted_College=institute.College_Name)
+    by_program = {}
+    if published:
+        for row in allotted.values('Allotted_Course').annotate(n=Count('Student_ID')):
+            by_program[row['Allotted_Course']] = row['n']
+    # Seats_Available counts seats still open, so once seats are allotted the intake is open seats plus allotted students
+    programmes = [{'name': r.Program, 'allotted': by_program.get(r.Program, 0), 'seats': r.Seats_Available + by_program.get(r.Program, 0)} for r in matrix]
+    seats = sum(p['seats'] for p in programmes)
+    filled = sum(p['allotted'] for p in programmes)
+    for p in programmes:
+        p['pct'] = round(100 * min(p['allotted'], p['seats']) / p['seats']) if p['seats'] else 0
+    stats = {
+        'programmes': len(matrix), 'seats': seats, 'ranked': RankList.objects.count(),
+        'allotted': filled if published else None,
+        'accepted': allotted.filter(Allot_Stat__in=(2, 3)).count() if published else None,
+        'open': max(seats - filled, 0) if published else None,
+    }
+    return render(request, 'institute_home.html', {
+        'institute': institute, 'step_status': data, 'fill': round(100 * min(done, 5) / 6, 1),
+        'programmes': programmes, 'stats': stats, 'published': published, 'crl_open': setv.Allow_CRL == 1,
+        'tuition': inr(institute.Tution_Fee), 'hostel_min': inr(institute.Hostel_Fee_min), 'hostel_max': inr(institute.Hostel_Fee_max), 'bus': inr(institute.Bus_Fee),
+    })
+
 @institute_required
 def profile(request):
     uname = request.session.get('uname')
-    pasw = request.session.get('pasw')
-    institute = Institute.objects.filter(College_ID=uname, Password=pasw).first()
+    institute = Institute.objects.filter(College_ID=uname).first()
     
     if institute:
         request.session['College_ID'] = institute.College_ID
@@ -216,13 +215,9 @@ def view_crl_inst(request):
 
 @institute_required
 def logout(request):
-    uname = request.session.get('uname')
-    institute = Institute.objects.filter(College_ID=uname).first()
-    institute.Log_Stat=0
-    institute.save()
     request.session.flush()
-    auth_logout(request)
-    return render(request,'logout.html')
+    messages.success(request, 'You have been signed out.')
+    return redirect('index')
 
 @institute_required
 def view_allotment_inst(request):

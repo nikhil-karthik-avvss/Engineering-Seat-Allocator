@@ -42,6 +42,7 @@
         .box h2 { font-size: 24px; font-weight: 600; color: var(--navy); }
         .box .hint { color: var(--muted); font-size: 14px; margin-top: 6px; margin-bottom: 26px; }
 
+        .notice { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 10px 12px; border-radius: 6px; font-size: 14px; margin-bottom: 18px; }
         .error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px 12px; border-radius: 6px; font-size: 14px; margin-bottom: 18px; }
         .field { margin-bottom: 18px; }
         .field label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; color: #374151; }
@@ -109,6 +110,7 @@
             <h2>Sign in</h2>
             <p class="hint">Students, institutes and administrators sign in here.</p>
 
+            {% for m in messages %}<div class="notice" role="status">{{ m }}</div>{% endfor %}
             {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
             <form id="login-form" method="post" action="{% url 'login' %}">
                 {% csrf_token %}

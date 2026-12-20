@@ -67,7 +67,6 @@ class Institute(models.Model):
     Web = models.URLField()
     Certificate = models.FileField(upload_to='media/certificates/college/',blank=True, null=True)
     Flag = models.IntegerField()
-    Log_Stat = models.IntegerField()
     def __str__(self):
         return self.College_Name
 
@@ -227,7 +226,6 @@ class Student(models.Model):
     Allotted_College = models.CharField(max_length=100, default='TBD', blank=True)
     Allotted_Course = models.CharField(max_length=100, default='TBD', blank=True)
     Course_ID = models.IntegerField(default=0)
-    Log_Stat = models.IntegerField(default=0)
     Allot_Stat = models.IntegerField(default=1)
     Choice_Number = models.IntegerField(default=0)
     def __str__(self):

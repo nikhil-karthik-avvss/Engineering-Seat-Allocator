@@ -1,175 +1,189 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Home Page</title>
-  <style>
-    body {
-      font-family: 'Helvetica Neue', Arial, sans-serif;
-      margin: 0;
-      padding: 0;
-      background-color: #f4f4f9;
-      color: #333;
-    }
-    .navbar {
-      background-color: #4CAF50;
-      overflow: hidden;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    }
-    .navbar a {
-      float: left;
-      display: block;
-      color: white;
-      text-align: center;
-      padding: 14px 20px;
-      text-decoration: none;
-      transition: background-color 0.3s ease;
-    }
-    .navbar a:hover {
-      background-color: #45a049;
-      color: white;
-    }
-    .container {
-      padding: 40px;
-      max-width: 900px;
-      margin: 0 auto;
-      background-color: white;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      border-radius: 10px;
-    }
-    .info-box {
-      border: 1px solid #ddd;
-      padding: 20px;
-      margin: 20px 0;
-      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-      border-radius: 8px;
-      background-color: #fff;
-    }
-    .info-box h2 {
-      margin-top: 0;
-      color: #4CAF50;
-    }
-    .info-box p {
-      margin-bottom: 0;
-      line-height: 1.6;
-    }
-    @media screen and (max-width: 600px) {
-      .navbar a {
-        float: none;
-        display: block;
-        text-align: left;
-      }
-    }
-    .main-content {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      padding: 20px;
-    }
-    .sidebar {
-      flex: 1;
-      max-width: 250px;
-      background-color: #34495e;
-      color: white;
-      padding: 20px;
-      box-sizing: border-box;
-      overflow-y: auto;
-      border-radius: 10px;
-    }
-    .sidebar h2 {
-      text-align: center;
-      margin-bottom: 20px;
-      font-size: 24px;
-      color: #f4f4f9;
-    }
-    .step {
-      padding: 15px;
-      margin-bottom: 15px;
-      text-align: center;
-      border-radius: 8px;
-      background-color: #2c3e50;
-      transition: background-color 0.3s ease, border-color 0.3s ease;
-      cursor: pointer;
-      color: #ecf0f1;
-      border: 2px solid transparent;
-    }
-    .step:hover {
-      background-color: #2980b9;
-    }
-    .sidebar::-webkit-scrollbar {
-      width: 10px;
-    }
-    .sidebar::-webkit-scrollbar-thumb {
-      background: #bdc3c7;
-      border-radius: 5px;
-    }
-    .sidebar::-webkit-scrollbar-thumb:hover {
-      background: #95a5a6;
-    }
-  </style>
-</head>
-<body>
+{% extends "institute_base.html" %}
+{% block title %}Institute home{% endblock %}
+{% block extra_css %}
+<style>
+        .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+        .head h1 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 3.8vw, 46px); letter-spacing: -1px; line-height: 1.08; max-width: 22ch; }
+        .head .meta { margin-top: 10px; color: var(--ink-2); font-size: 15px; }
+        .seats { text-align: right; }
+        .seats .n { font-family: var(--display); font-weight: 800; font-size: clamp(64px, 9vw, 112px); line-height: .9; letter-spacing: -4px; }
+        .seats .n.none { font-size: 22px; letter-spacing: -.3px; color: var(--ink-2); line-height: 1.2; font-weight: 700; }
+        .seats p { margin-top: 8px; font-size: 14px; color: var(--ink-2); }
 
-<div class="navbar">
-  <a href="{% url 'institute_home' %}">Home</a>
-  <a href="{% url 'profile' %}">Profile</a>
-  <a href="{% url 'view_crl_inst' %}">Common Rank List</a>
-  <a href="{% url 'seatmatrix_input' %}">Seat Matrix</a>
-  <a href="{% url 'view_allotment_inst' %}">Allotment Order</a>
-  <a href="{% url 'download_manual' %}">Manual</a>
-  <a href="{% url 'logout' %}">Log-out</a>
-</div>
+        .layout { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(320px, 1fr); gap: 40px; align-items: start; }
+        h2.t { font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: -.3px; margin-bottom: 20px; }
 
-<div class="main-content">
-  <div class="sidebar">
-    <h2>Steps</h2>
-    <div class="step" id="registration">Registration</div>
-    <div class="step" id="common-rank-list">Publication of Common Rank List</div>
-    <div class="step" id="seat-matrix">Publication of Seat Matrix</div>
-    <div class="step" id="choice-filling">Choice Filling</div>
-    <div class="step" id="seat-allotment">Seat Allotment</div>
-    <div class="step" id="admission">Admission to the College</div>
-  </div>
-  <div class="container">
-    <h1>Welcome to Engineering Seat Allocator</h1>
-    <p>This is a student project. Start exploring the options from the navigation above.</p>
-  </div>
-</div>
+        .track { list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); position: relative; }
+        .track::before, .track::after { content: ''; position: absolute; top: 13px; left: calc(100% / 12); height: 2px; }
+        .track::before { right: calc(100% / 12); background: var(--line); }
+        .track::after { background: var(--done); width: var(--fill, 0%); transform-origin: left; animation: draw .9s ease-out both; }
+        @keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        .track li { position: relative; text-align: center; padding: 0 8px; }
+        .node { width: 28px; height: 28px; border-radius: 50%; margin: 0 auto; background: var(--paper); border: 2px solid var(--line); position: relative; z-index: 1; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+        .track li.completed .node { background: var(--done); border-color: var(--done); color: #fff; }
+        .track li.in-progress .node { background: #fff; border-color: var(--now); color: var(--now); box-shadow: 0 0 0 5px rgba(232,89,12,.16); }
+        .track b { display: block; margin-top: 12px; font-size: 14px; font-weight: 600; line-height: 1.3; }
+        .track span.st { display: block; margin-top: 3px; font-size: 12.5px; color: var(--ink-2); }
+        .track li.in-progress span.st { color: var(--now); font-weight: 600; }
+        .track li.completed span.st { color: var(--done); }
 
-<script>
-  document.addEventListener("DOMContentLoaded", function() {
-    const data = {{ step_status|safe }};
-    updateStepColors(data);
-  });
+        .next { margin-top: 36px; background: var(--sheet); border: 1px solid var(--line); border-left: 4px solid var(--now); padding: 22px 26px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+        .next h3 { font-family: var(--display); font-size: 18px; font-weight: 700; }
+        .next p { color: var(--ink-2); font-size: 14.5px; margin-top: 2px; }
+        .btn { display: inline-block; background: var(--now); color: #fff; font-weight: 600; font-size: 14.5px; padding: 11px 22px; border-radius: 4px; transition: background .15s; }
+        .btn:hover { background: #c94a06; }
 
-  function updateStepColors(data) {
-    const steps = {
-      registration: document.getElementById('registration'),
-      commonRankList: document.getElementById('common-rank-list'),
-      seatMatrix: document.getElementById('seat-matrix'),
-      choiceFilling: document.getElementById('choice-filling'),
-      seatAllotment: document.getElementById('seat-allotment'),
-      admission: document.getElementById('admission')
-    };
+        .snap { margin-top: 28px; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--sheet); border: 1px solid var(--line); }
+        .snap div { padding: 18px 22px; border-left: 1px solid var(--line); }
+        .snap div:first-child { border-left: 0; }
+        .snap strong { display: block; font-family: var(--display); font-size: 30px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; }
+        .snap span { font-size: 13.5px; color: var(--ink-2); }
 
-    for (const [step, status] of Object.entries(data)) {
-      if (status === 'completed') {
-        steps[step].style.backgroundColor = 'green';
-        steps[step].style.borderColor = 'darkgreen';
-        steps[step].style.color = 'white';
-      } else if (status === 'in-progress') {
-        steps[step].style.backgroundColor = 'orange';
-        steps[step].style.borderColor = 'darkorange';
-        steps[step].style.color = 'white';
-      } else {
-        steps[step].style.backgroundColor = 'red';
-        steps[step].style.borderColor = 'darkred';
-        steps[step].style.color = 'white';
-      }
-    }
-  }
-</script>
-</body>
-</html>
+        .panel { background: var(--sheet); border: 1px solid var(--line); padding: 26px 28px; }
+        .panel header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 10px; }
+        .panel h3 { font-family: var(--display); font-size: 18px; font-weight: 700; }
+        .panel header a { white-space: nowrap; color: var(--blue); font-weight: 600; font-size: 14.5px; border-bottom: 1px solid currentColor; }
+        .prog { margin-top: 28px; }
+        .prog ul { list-style: none; }
+        .prog li { display: grid; grid-template-columns: minmax(0, 1fr) 150px 96px; gap: 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+        .prog .bar { height: 8px; background: #e8edf3; position: relative; }
+        .prog .bar i { position: absolute; inset: 0 auto 0 0; background: var(--done); }
+        .prog em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+        .prog em b { color: var(--ink); }
+        .empty { color: var(--ink-2); font-size: 14.5px; padding-top: 6px; }
 
+        .side { display: grid; gap: 28px; }
+        dl.facts { display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; font-size: 14.5px; }
+        dl.facts dt { color: var(--ink-2); }
+        dl.facts dd { overflow-wrap: anywhere; }
+        dl.facts a { color: var(--blue); border-bottom: 1px solid currentColor; }
+        .panel h3.sp { margin-bottom: 16px; }
+
+        @media (prefers-reduced-motion: reduce) { .track::after { animation: none; } }
+        @media (max-width: 1280px) { .layout { grid-template-columns: 1fr; } .side { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 900px) {
+            .seats { text-align: left; }
+            .track { grid-template-columns: 1fr; }
+            .track::before, .track::after { display: none; }
+            .track li { text-align: left; display: grid; grid-template-columns: 28px 1fr; column-gap: 14px; padding: 0 0 20px; }
+            .track b { margin-top: 2px; }
+            .track span.st { grid-column: 2; margin-top: 0; }
+            .node { margin: 0; grid-row: span 2; }
+            .side { grid-template-columns: 1fr; }
+            .snap { grid-template-columns: 1fr 1fr; }
+            .snap div:nth-child(3) { border-left: 0; }
+            .snap div:nth-child(n+3) { border-top: 1px solid var(--line); }
+            .prog li { grid-template-columns: 1fr auto; }
+            .prog .bar { display: none; }
+        }
+</style>
+{% endblock %}
+{% block page %}
+        <header class="head">
+            <div>
+                <h1>{{ institute.College_Name }}</h1>
+                <p class="meta">College ID {{ institute.College_ID }} &nbsp;|&nbsp; {{ institute.Administrator_Name }}</p>
+            </div>
+            <div class="seats">
+                {% if stats.seats %}
+                    <div class="n" aria-label="{{ stats.seats }} seats offered">{{ stats.seats }}</div>
+                    <p>Seats offered across {{ stats.programmes }} programme{{ stats.programmes|pluralize }}</p>
+                {% else %}
+                    <div class="n none">Seat matrix not submitted</div>
+                    <p>Your seats appear here once you submit them</p>
+                {% endif %}
+            </div>
+        </header>
+
+        <main>
+          <div class="layout">
+            <section aria-label="Counselling progress">
+                <h2 class="t">Where counselling stands</h2>
+                <ol class="track" style="--fill: {{ fill }}%">
+                    <li class="{{ step_status.registration }}"><span class="node">1</span><b>Registration</b><span class="st">{% if step_status.registration == 'completed' %}Done{% elif step_status.registration == 'in-progress' %}Open now{% else %}Not started{% endif %}</span></li>
+                    <li class="{{ step_status.commonRankList }}"><span class="node">2</span><b>Common rank list</b><span class="st">{% if step_status.commonRankList == 'completed' %}Published{% else %}Not started{% endif %}</span></li>
+                    <li class="{{ step_status.seatMatrix }}"><span class="node">3</span><b>Seat matrix</b><span class="st">{% if step_status.seatMatrix == 'completed' %}Published{% else %}Not started{% endif %}</span></li>
+                    <li class="{{ step_status.choiceFilling }}"><span class="node">4</span><b>Choice filling</b><span class="st">{% if step_status.choiceFilling == 'completed' %}Closed{% elif step_status.choiceFilling == 'in-progress' %}Open now{% else %}Not started{% endif %}</span></li>
+                    <li class="{{ step_status.seatAllotment }}"><span class="node">5</span><b>Seat allotment</b><span class="st">{% if step_status.seatAllotment == 'completed' %}Published{% else %}Not started{% endif %}</span></li>
+                    <li class="{{ step_status.admission }}"><span class="node">6</span><b>Admission</b><span class="st">{% if step_status.admission == 'completed' %}Students report{% else %}Not started{% endif %}</span></li>
+                </ol>
+
+                <div class="next">
+                    {% if not stats.programmes %}
+                        <div><h3>Submit your seat matrix</h3><p>List each programme and its intake. Students can only choose your college once this is in.</p></div>
+                        <a class="btn" href="{% url 'seatmatrix_input' %}">Enter seat matrix</a>
+                    {% elif published %}
+                        <div><h3>Allotment is out</h3><p>{{ stats.allotted }} student{{ stats.allotted|pluralize }} allotted to your college. See who they are.</p></div>
+                        <a class="btn" href="{% url 'view_allotment_inst' %}">View allotment order</a>
+                    {% elif crl_open %}
+                        <div><h3>The rank list is published</h3><p>Review the common rank list that decides the allotment.</p></div>
+                        <a class="btn" href="{% url 'view_crl_inst' %}">View rank list</a>
+                    {% else %}
+                        <div><h3>Your seat matrix is in</h3><p>Nothing else is needed from you right now. The next stage opens soon.</p></div>
+                        <a class="btn" href="{% url 'seatmatrix_input' %}">View seat matrix</a>
+                    {% endif %}
+                </div>
+
+                {% if stats.programmes %}
+                <div class="snap" aria-label="Your college at a glance">
+                    <div><strong>{{ stats.programmes }}</strong><span>Programmes</span></div>
+                    <div><strong>{{ stats.seats }}</strong><span>Seats offered</span></div>
+                    {% if published %}
+                    <div><strong>{{ stats.allotted }}</strong><span>Students allotted</span></div>
+                    <div><strong>{{ stats.accepted }}</strong><span>Accepted</span></div>
+                    {% else %}
+                    <div><strong>{{ stats.ranked }}</strong><span>Students ranked</span></div>
+                    <div><strong>0</strong><span>Allotted so far</span></div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <div class="panel prog">
+                    <header>
+                        <h3>{% if published %}Seats filled by programme{% else %}Your programmes{% endif %}</h3>
+                        <a href="{% url 'seatmatrix_input' %}">Seat matrix</a>
+                    </header>
+                    {% if programmes %}
+                    <ul>
+                        {% for p in programmes %}
+                        <li>
+                            <span>{{ p.name }}</span>
+                            {% if published %}
+                            <span class="bar" role="img" aria-label="{{ p.allotted }} of {{ p.seats }} seats filled"><i style="width: {{ p.pct }}%"></i></span>
+                            <em><b>{{ p.allotted }}</b> / {{ p.seats }}</em>
+                            {% else %}
+                            <span></span>
+                            <em><b>{{ p.seats }}</b> seats</em>
+                            {% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="empty">No programmes yet. They are listed here once you submit your seat matrix.</p>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="side">
+                <div class="panel">
+                    <h3 class="sp">Contact</h3>
+                    <dl class="facts">
+                        <dt>Administrator</dt><dd>{{ institute.Administrator_Name }}</dd>
+                        <dt>Email</dt><dd>{{ institute.Email_ID }}</dd>
+                        <dt>Phone</dt><dd>{{ institute.Contact_Number }}</dd>
+                        <dt>Address</dt><dd>{{ institute.Address }}</dd>
+                        {% if institute.Web %}<dt>Website</dt><dd><a href="{{ institute.Web }}" target="_blank" rel="noopener">{{ institute.Web }}</a></dd>{% endif %}
+                    </dl>
+                </div>
+                <div class="panel">
+                    <h3 class="sp">Fees per year</h3>
+                    <dl class="facts">
+                        <dt>Tuition</dt><dd>Rs. {{ tuition }}</dd>
+                        <dt>Hostel</dt><dd>Rs. {{ hostel_min }} to {{ hostel_max }}</dd>
+                        <dt>Bus</dt><dd>Rs. {{ bus }}</dd>
+                    </dl>
+                </div>
+            </section>
+          </div>
+        </main>
+{% endblock %}

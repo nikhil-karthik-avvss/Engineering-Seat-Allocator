@@ -46,6 +46,12 @@ def send_otp(receiver_email, subject, body):
 
 # Create your views here.
 def index(request):
+    # Someone who is already signed in goes straight to their own home page
+    role = request.session.get('role')
+    if role == 'student':
+        return redirect('home')
+    if role == 'institute':
+        return redirect('institute_home')
     return render(request,'index.html')
 
 def emailenter(request):
@@ -137,7 +143,7 @@ def register_db(request):
     else:
         maths=physics=chemistry=cutoff=0
         flag=0
-    stud_user = Student(Allow_Login=flag,Email_ID = email, Password = password, Name = name, DOB = dob, Address = address, Fathers_Name = father_name, Mothers_Name = mother_name, Aadhar_Card = aadhar, School_Name12th = school12th, Board_12th = board12th, Certificate_12th = certificate12th, Maths_Marks = maths, Physics_Marks = physics, Chemistry_Marks = chemistry, Cut_Off_Marks = cutoff, School_Name10th = school10th, Board_10th = board10th, Certificate_10th = certificate10th, TC = tc, Passport_Photo = photo, tenth_year = year10th, twelfth_year = year12th,Log_Stat=0)
+    stud_user = Student(Allow_Login=flag,Email_ID = email, Password = password, Name = name, DOB = dob, Address = address, Fathers_Name = father_name, Mothers_Name = mother_name, Aadhar_Card = aadhar, School_Name12th = school12th, Board_12th = board12th, Certificate_12th = certificate12th, Maths_Marks = maths, Physics_Marks = physics, Chemistry_Marks = chemistry, Cut_Off_Marks = cutoff, School_Name10th = school10th, Board_10th = board10th, Certificate_10th = certificate10th, TC = tc, Passport_Photo = photo, tenth_year = year10th, twelfth_year = year12th)
     stud_user.save()
     for key in ('reg_email', 'reg_verified'):
         request.session.pop(key, None)
@@ -155,8 +161,6 @@ def login(request):
         if student is not None:
             if student.Allow_Login == 0:
                 return render(request, 'blocked_login.html')
-            student.Log_Stat = 1
-            student.save()
             request.session.flush()
             request.session['role'] = 'student'
             request.session['uname'] = student.Student_ID
@@ -164,12 +168,9 @@ def login(request):
 
         institute = Institute.objects.filter(College_ID=uname, Password=pasw).first()
         if institute is not None:
-            institute.Log_Stat = 1
-            institute.save()
             request.session.flush()
             request.session['role'] = 'institute'
             request.session['uname'] = institute.College_ID
-            request.session['pasw'] = pasw
             return redirect('institute_home')
 
     user = authenticate(request, username=uname, password=pasw)

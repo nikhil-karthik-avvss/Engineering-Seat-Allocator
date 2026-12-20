@@ -5,8 +5,8 @@ from django.db.models import Sum, Count
 import json
 from decimal import Decimal
 from django.http import JsonResponse, HttpResponse
-from django.contrib.auth import logout as auth_logout
 from django.views.decorators.http import require_POST
+from django.views.decorators.cache import never_cache
 from django.contrib import messages
 
 from functools import wraps
@@ -18,7 +18,7 @@ def student_required(view):
     def wrapper(request, *args, **kwargs):
         if request.session.get('role') != 'student':
             return redirect('index')
-        return view(request, *args, **kwargs)
+        return never_cache(view)(request, *args, **kwargs)  # never cache: Back after sign-out must not show the page
     return wrapper
 
 @student_required
@@ -163,14 +163,12 @@ def get_programs(request):
 
 @student_required
 def logout_stud(request):
-    uname = request.session.get('uname')
-    print(uname)
-    student = Student.objects.filter(Student_ID=uname).first()
-    student.Log_Stat=0
-    student.save()
+    # Signing out only ever happens through a POST (the sidebar button); the session is the only record of who is signed in
+    if request.method != 'POST':
+        return redirect('home')
     request.session.flush()
-    auth_logout(request)
-    return render(request,'logout.html')
+    messages.success(request, 'You have been signed out.')
+    return redirect('index')
 
 # Allot_Stat values: 1 = no response yet, 2 = accept and freeze, 3 = accept and move upward,
 # -1 = decline, -2 = decline and move upward

@@ -35,8 +35,9 @@
         aside nav a:hover { background: rgba(255,255,255,.06); color: #fff; }
         aside nav a.current { color: #fff; font-weight: 600; border-left-color: var(--now); background: rgba(255,255,255,.07); }
         .out { margin: auto 28px 0; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.14); }
-        .out a { display: inline-block; font-size: 14.5px; color: #fff; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.4); }
-        .out a:hover { border-bottom-color: #fff; }
+        .out button { font: inherit; font-size: 14.5px; color: #fff; background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,.4); padding: 6px 0; cursor: pointer; }
+        .out button:hover { border-bottom-color: #fff; }
+        .out button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
         /* Page header: drafting grid */
         .head {
             padding: 48px 56px 40px;
@@ -67,7 +68,8 @@
 </head>
 <body>
     <aside>
-        <div class="brand">Engineering Seat Allocator<small>Student portal</small></div>
+        <div class="brand">Engineering Seat Allocator<small>{% block portal %}Student portal{% endblock %}</small></div>
+{% block nav %}
         <nav aria-label="Main">
             <div class="group">
                 <a href="{% url 'home' %}"{% if request.resolver_match.url_name == 'home' %} class="current" aria-current="page"{% endif %}>Home</a>
@@ -91,7 +93,8 @@
                 <a href="{% url 'view_manual' %}"{% if request.resolver_match.url_name == 'view_manual' %} class="current" aria-current="page"{% endif %}>Manual</a>
             </div>
         </nav>
-        <div class="out"><a href="{% url 'logout_stud' %}">Log-out</a></div>
+{% endblock %}
+        <form class="out" method="post" action="{% block logout_url %}{% url 'logout_stud' %}{% endblock %}">{% csrf_token %}<button type="submit">Log-out</button></form>
     </aside>
 
     <div>

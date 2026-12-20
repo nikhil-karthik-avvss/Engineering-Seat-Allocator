@@ -197,7 +197,7 @@ class Command(BaseCommand):
                 College_Name=name, Address=address, Password=INSTITUTE_PASSWORD, Administrator_Name=admin,
                 Email_ID=f'admissions@{name.split()[0].lower()}.edu.in', Contact_Number=f'9{rng.randint(100000000, 999999999)}',
                 Tution_Fee=fee, Hostel_Fee_min=fee // 2, Hostel_Fee_max=fee // 2 + 40000, Bus_Fee=rng.choice([25000, 30000, 35000]),
-                Mand_Bus=bus, Mess_Inc=mess, Web=f'https://www.{name.split()[0].lower()}.edu.in', Flag=1, Log_Stat=0)
+                Mand_Bus=bus, Mess_Inc=mess, Web=f'https://www.{name.split()[0].lower()}.edu.in', Flag=1)
             # Top colleges offer more programs; seats are kept small so competition is visible
             for program in PROGRAMS[:rng.randint(3, 5) if idx > 1 else 5]:
                 SeatMatrix(College_ID=inst.College_ID, College_Name=name, Program=program,
@@ -264,7 +264,7 @@ class Command(BaseCommand):
                 Maths_Marks=r['m'] if ok else 0, Physics_Marks=r['p'] if ok else 0,
                 Chemistry_Marks=r['c'] if ok else 0, Cut_Off_Marks=r['cutoff'] if ok else 0,
                 School_Name10th=r['school'], Board_10th=BOARD_10[r['board']], tenth_year=YEAR_12 - 2,
-                twelfth_year=YEAR_12, Log_Stat=0)
+                twelfth_year=YEAR_12)
             stud.Aadhar_Card.save(f'{slug}_aadhar.jpg', ContentFile(r['aadhar']), save=False)
             stud.Certificate_12th.save(f'{slug}_12th.jpg', ContentFile(r['mark']), save=False)
             stud.Certificate_10th.save(f'{slug}_10th.jpg', ContentFile(r['tenth']), save=False)

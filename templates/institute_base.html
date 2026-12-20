@@ -1,0 +1,23 @@
+{% extends "student_base.html" %}
+{% block portal %}Institute portal{% endblock %}
+{% block logout_url %}{% url 'logout' %}{% endblock %}
+{% block nav %}
+        <nav aria-label="Main">
+            {% with n=request.resolver_match.url_name %}
+            <div class="group">
+                <a href="{% url 'institute_home' %}"{% if n == 'institute_home' %} class="current" aria-current="page"{% endif %}>Home</a>
+            </div>
+            <div class="group">
+                <h2>Counselling</h2>
+                <a href="{% url 'view_crl_inst' %}"{% if n == 'view_crl_inst' %} class="current" aria-current="page"{% endif %}>Common Rank List</a>
+                <a href="{% url 'seatmatrix_input' %}"{% if n == 'seatmatrix_input' or n == 'seatmatrix_success' %} class="current" aria-current="page"{% endif %}>Seat Matrix</a>
+                <a href="{% url 'view_allotment_inst' %}"{% if n == 'view_allotment_inst' %} class="current" aria-current="page"{% endif %}>Allotment Order</a>
+            </div>
+            <div class="group">
+                <h2>Account</h2>
+                <a href="{% url 'profile' %}"{% if n == 'profile' %} class="current" aria-current="page"{% endif %}>Profile</a>
+                <a href="{% url 'download_manual' %}"{% if n == 'download_manual' %} class="current" aria-current="page"{% endif %}>Manual</a>
+            </div>
+            {% endwith %}
+        </nav>
+{% endblock %}
