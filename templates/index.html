@@ -3,82 +3,140 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Engineering Seat Allocator</title>
+    <title>Engineering Seat Allocator | Sign in</title>
     <style>
-        /* Reset default margin and padding */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --navy: #14213d;
+            --navy-2: #1d2f57;
+            --ink: #1f2937;
+            --muted: #6b7280;
+            --line: #d1d5db;
+            --focus: #1d4ed8;
         }
-        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f8f9fa; /* Light gray background color */
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+            color: var(--ink); background: #fff; min-height: 100vh;
+            display: grid; grid-template-columns: 1.1fr 1fr;
         }
 
-        .container {
-            text-align: center;
-            padding: 30px;
-            border-radius: 8px;
-            background-color: #ffffff; /* White background for the container */
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Soft shadow */
-            max-width: 400px; /* Limit container width */
-            width: 90%; /* Responsive width */
+        /* Left: brand panel */
+        .brand {
+            background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%);
+            color: #e5e9f2; padding: 56px 64px; display: flex; flex-direction: column; justify-content: space-between;
         }
-
-        h1 {
-            color: #333; /* Dark gray text color */
-            margin-bottom: 20px;
-            font-weight: bold;
-            font-size: 24px; /* Larger font size */
+        .brand .org { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #9fb0d0; }
+        .brand h1 { font-size: 38px; line-height: 1.2; font-weight: 600; color: #fff; margin-top: 18px; max-width: 460px; }
+        .brand p.lead { margin-top: 18px; max-width: 440px; color: #b8c4dc; font-size: 16px; line-height: 1.6; }
+        .brand ol { margin-top: 40px; list-style: none; max-width: 440px; border-top: 1px solid rgba(255,255,255,.14); }
+        .brand li {
+            display: flex; gap: 16px; padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,.14);
+            font-size: 14.5px; color: #cfd8ea;
         }
+        .brand li span { width: 22px; color: #7f93bb; font-variant-numeric: tabular-nums; }
+        .brand footer { font-size: 12.5px; color: #8093b8; }
 
-        .options {
-            display: flex;
-            flex-direction: column; /* Display options vertically */
-            gap: 15px; /* Spacing between options */
-            margin-top: 20px;
+        /* Right: sign in */
+        .panel { display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
+        .box { width: 100%; max-width: 380px; }
+        .box h2 { font-size: 24px; font-weight: 600; color: var(--navy); }
+        .box .hint { color: var(--muted); font-size: 14px; margin-top: 6px; margin-bottom: 26px; }
+
+        .error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px 12px; border-radius: 6px; font-size: 14px; margin-bottom: 18px; }
+        .field { margin-bottom: 18px; }
+        .field label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; color: #374151; }
+        .field input {
+            width: 100%; padding: 11px 12px; font-size: 15px; border: 1px solid var(--line); border-radius: 6px;
+            background: #fff; color: var(--ink); transition: border-color .15s, box-shadow .15s;
         }
+        .field input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px rgba(29,78,216,.15); }
 
-        .option {
-            background-color: #007bff; /* Blue background for options */
-            color: #ffffff; /* White text color */
-            padding: 15px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background-color 0.3s ease; /* Smooth transition for hover effect */
-            font-size: 16px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            text-align: center;
-            border: none; /* Remove default button border */
-            outline: none; /* Remove default focus outline */
+        .row { display: flex; justify-content: flex-end; margin: -6px 0 20px; }
+        .row a { font-size: 13px; color: var(--focus); text-decoration: none; }
+        .row a:hover { text-decoration: underline; }
+
+        button.login {
+            width: 100%; padding: 12px; font-size: 15px; font-weight: 600; color: #fff; background: var(--navy);
+            border: none; border-radius: 6px; cursor: pointer; transition: background .15s;
         }
+        button.login:hover { background: #0e1830; }
+        button.login:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-        .option:hover {
-            background-color: #0056b3; /* Darker blue background on hover */
+        .register { margin-top: 26px; padding-top: 22px; border-top: 1px solid #e5e7eb; font-size: 14px; color: var(--muted); text-align: center; }
+        .register summary {
+            display: inline; list-style: none; cursor: pointer; color: var(--focus); font-weight: 600;
         }
+        .register summary::-webkit-details-marker { display: none; }
+        .register summary:hover { text-decoration: underline; }
+        .reg-options { margin-top: 14px; display: grid; gap: 10px; text-align: left; }
+        .reg-options a {
+            display: block; padding: 12px 14px; border: 1px solid var(--line); border-radius: 6px;
+            text-decoration: none; color: var(--ink); transition: border-color .15s, background .15s;
+        }
+        .reg-options a:hover { border-color: var(--navy); background: #f9fafb; }
+        .reg-options b { display: block; font-size: 14.5px; color: var(--navy); }
+        .reg-options small { color: var(--muted); font-size: 12.5px; }
 
-        .option:last-child {
-            margin-bottom: 0; /* Remove margin bottom for last option */
+        .manual { margin-top: 22px; text-align: center; font-size: 13px; }
+        .manual a { color: var(--muted); }
+
+        @media (max-width: 860px) {
+            body { grid-template-columns: 1fr; }
+            .brand { padding: 32px 24px; }
+            .brand h1 { font-size: 28px; }
+            .brand ol, .brand footer { display: none; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Engineering Seat Allocator</h1>
-        <div class="options">
-            <button class="option" onclick="location.href='{% url 'emailenter' %}'">Register (Student)</button>
-            <button class="option" onclick="location.href='{% url 'student_login' %}'">Login (Student)</button>
-            <button class="option" onclick="location.href='{% url 'institute_login' %}'">Login (Institute)</button>
+    <section class="brand">
+        <div>
+            <div class="org">Single-Window Counselling</div>
+            <h1>Engineering Seat Allocator</h1>
+            <p class="lead">A merit-based admission portal for students and institutes, from registration and document verification to rank-based seat allotment.</p>
+            <ol>
+                <li><span>01</span>Registration and document verification</li>
+                <li><span>02</span>Common rank list</li>
+                <li><span>03</span>Seat matrix and choice filling</li>
+                <li><span>04</span>Seat allotment and upward movement</li>
+            </ol>
         </div>
-    </div>
+        <footer>Engineering Seat Allocator &middot; Student project</footer>
+    </section>
+
+    <section class="panel">
+        <div class="box">
+            <h2>Sign in</h2>
+            <p class="hint">Students, institutes and administrators sign in here.</p>
+
+            {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+            <form id="login-form" method="post" action="{% url 'login' %}">
+                {% csrf_token %}
+
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" value="{{ username|default:'' }}" autocomplete="username" required autofocus>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" autocomplete="current-password" required>
+                </div>
+                <div class="row"><a href="{% url 'pass_enter' %}">Forgot password?</a></div>
+                <button class="login" type="submit">Login</button>
+            </form>
+
+            <div class="register">
+                <details>
+                    <summary>Not a user? Register now</summary>
+                    <div class="reg-options">
+                        <a href="{% url 'emailenter' %}"><b>Register as a student</b><small>Create an account and submit your documents</small></a>
+                        <a href="{% url 'institute_register' %}"><b>Register as an institute</b><small>Enrol your college and publish seats</small></a>
+                    </div>
+                </details>
+            </div>
+
+            <p class="manual"><a href="{% url 'download_manual' %}">User manual</a></p>
+        </div>
+    </section>
 </body>
 </html>
-

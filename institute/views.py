@@ -7,6 +7,23 @@ import random
 from django.contrib.auth import logout as auth_logout
 
 # Create your views here.
+from functools import wraps
+
+
+def institute_required(view):
+    # Simple session check: only a logged-in institute may open these pages
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if request.session.get('role') != 'institute':
+            return redirect('index')
+        if 'c_id' not in request.session:
+            institute = Institute.objects.get(College_ID=request.session['uname'])
+            request.session['c_id'] = institute.College_ID
+            request.session['clg_name'] = institute.College_Name
+        return view(request, *args, **kwargs)
+    return wrapper
+
+@institute_required
 def institute_home(request):
     uname = request.session.get('uname')
     pasw = request.session.get('pasw')
@@ -54,6 +71,7 @@ def institute_home(request):
         # Handle case where no institute is found
         # For example, redirect to a login page with an error message
         return redirect("index")
+@institute_required
 def profile(request):
     uname = request.session.get('uname')
     pasw = request.session.get('pasw')
@@ -78,23 +96,24 @@ def profile(request):
     return render(request, 'institute_profile.html')
 
 
+@institute_required
 def seatmatrix_success(request):
     c_id = request.session.get('c_id')
     sm = SeatMatrix.objects.filter(College_ID=c_id)
     return render(request,"seatmatrix_success.html",{'all_courses':sm})
 
+@institute_required
 def seatmatrix_input(request):
     if(request.method == "POST"):
         c_id = request.session.get('c_id')
         clg_name = request.session.get('clg_name')
-        selected_courses = request.POST.getlist('course')  # Get selected course names (if multiple selections are allowed)
-        seat_intakes = request.POST.getlist('seat_intake')
-        for course, intake in zip(selected_courses, seat_intakes):
-            sm = SeatMatrix(College_ID=c_id, College_Name=clg_name, Program=course,Seats_Available=intake)
-            sm.save()
-        
-        duplicate_ids = (SeatMatrix.objects.values('College_Name', 'Program').annotate(min_id=Count('College_ID')).filter(min_id__gt=1).values_list('College_ID', flat=True))
-        SeatMatrix.objects.filter(id__in=duplicate_ids).delete()
+        # The form posts numbered pairs: course1/seat_intake1, course2/seat_intake2, ...
+        for key, course in request.POST.items():
+            if key.startswith('course') and key[6:].isdigit() and course:
+                intake = request.POST.get('seat_intake' + key[6:], '0')
+                sm = SeatMatrix(College_ID=c_id, College_Name=clg_name, Program=course, Seats_Available=max(int(intake or 0), 0))
+                sm.save()
+
         sm = SeatMatrix.objects.filter(College_ID=c_id)
         return render(request,"seatmatrix_success.html",{'all_courses':sm})
         
@@ -183,8 +202,10 @@ def seatmatrix_input(request):
     'B.Tech. Power Engineering'
 ]
 
+    courses = list(dict.fromkeys(courses))
     return render(request,"seat_matrix_get.html",{'courses':courses})
 
+@institute_required
 def view_crl_inst(request):
     setv = Set.objects.first()
     if(setv.Allow_CRL==0):
@@ -193,6 +214,7 @@ def view_crl_inst(request):
         all_records = RankList.objects.all()
         return render(request,'ranklist_view_inst.html',{'students':all_records})
 
+@institute_required
 def logout(request):
     uname = request.session.get('uname')
     institute = Institute.objects.filter(College_ID=uname).first()
@@ -202,6 +224,7 @@ def logout(request):
     auth_logout(request)
     return render(request,'logout.html')
 
+@institute_required
 def view_allotment_inst(request):
     
     setv = Set.objects.first()
@@ -212,6 +235,7 @@ def view_allotment_inst(request):
     else:
         return render(request,'deny_allotment_inst.html')
 
+@institute_required
 def download_manual(request):
     imgs = image.objects.filter(flag=1)
     return render(request,'inst_manual.html',{'images':imgs})

@@ -17,9 +17,11 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from django.views.generic import RedirectView
 
 urlpatterns = [
-    path('index/',include('pages.urls')),
+    path('index/', RedirectView.as_view(pattern_name='index', permanent=False)),  # old URL
+    path('',include('pages.urls')),
     path('account/',include('account.urls')),
     path('institute/',include('institute.urls')),
     path('admin/', admin.site.urls),

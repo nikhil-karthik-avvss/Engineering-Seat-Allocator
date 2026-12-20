@@ -11,5 +11,4 @@ urlpatterns = [
     path('view_crl_inst/',views.view_crl_inst,name='view_crl_inst'),
     path('view_allotment_inst/',views.view_allotment_inst,name="view_allotment_inst"),
     path('download_manual/',views.download_manual,name='download_manual'),
-    #path('institute_login/',include("pages.urls")),
 ]

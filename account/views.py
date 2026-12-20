@@ -7,6 +7,22 @@ from django.http import JsonResponse, HttpResponse
 from django.contrib.auth import logout as auth_logout
 from django.views.decorators.http import require_POST
 
+from functools import wraps
+
+
+def student_required(view):
+    # Simple session check: only a logged-in student may open these pages
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if request.session.get('role') != 'student':
+            return redirect('index')
+        return view(request, *args, **kwargs)
+    return wrapper
+
+def file_url(field):
+    return field.url if field else ''
+
+@student_required
 def home(request):
     '''uname = request.POST['uname']
     pasw = request.POST['pasw']'''
@@ -23,19 +39,19 @@ def home(request):
     request.session['address'] = student.Address
     request.session['fname'] = student.Fathers_Name
     request.session['mname'] = student.Mothers_Name
-    request.session['aadhar'] = student.Aadhar_Card.url
+    request.session['aadhar'] = file_url(student.Aadhar_Card)
     request.session['sch12'] = student.School_Name12th
     request.session['brd12'] = student.Board_12th
-    request.session['cer12'] = student.Certificate_12th.url
+    request.session['cer12'] = file_url(student.Certificate_12th)
     request.session['maths'] = decimal_to_str(student.Maths_Marks)
     request.session['physics'] = decimal_to_str(student.Physics_Marks)
     request.session['chemistry'] = decimal_to_str(student.Chemistry_Marks)
     request.session['cutoff'] = decimal_to_str(student.Cut_Off_Marks)
     request.session['sch10'] = student.School_Name10th
     request.session['brd10'] = student.Board_10th
-    request.session['cer10'] = student.Certificate_10th.url
-    request.session['tc'] = student.TC.url
-    request.session['photo'] = student.Passport_Photo.url
+    request.session['cer10'] = file_url(student.Certificate_10th)
+    request.session['tc'] = file_url(student.TC)
+    request.session['photo'] = file_url(student.Passport_Photo)
     request.session['year10'] = decimal_to_str(student.tenth_year)
     request.session['year12'] = decimal_to_str(student.twelfth_year)
     request.session['rank'] = student.Rank
@@ -83,9 +99,11 @@ def home(request):
     request.session['step_status'] = data
     return render(request,'home.html',{'step_status': data})
 
+@student_required
 def user_profile(request):
     return render(request,'student_profile.html')
 
+@student_required
 def view_sm(request):
     setv = Set.objects.first()
     print(setv.Allow_SM)
@@ -94,6 +112,7 @@ def view_sm(request):
     all_records = SeatMatrix.objects.all()
     return render(request,'view_seat_matric_stud.html',{'colleges':all_records})
 
+@student_required
 def view_crl(request):
     setv = Set.objects.first()
     if(setv.Allow_CRL==0):
@@ -102,11 +121,13 @@ def view_crl(request):
         all_records = RankList.objects.all()
         return render(request,'ranklist_view.html',{'students':all_records})
 
+@student_required
 def choice(request):
     rank = request.session.get('rank')
     sid = request.session.get('uname')
     print(request.session.items())
-    if(request.method == 'POST'):
+    already_filled = ChoiceListTable.objects.filter(Student_ID=sid).exists()
+    if(request.method == 'POST' and not already_filled and Set.objects.first().Allow_CF == 1):
         selected_choices = {}
         num = 0  # Initialize the choice number counter
 
@@ -179,6 +200,7 @@ def get_programs(request):
     print(program_list)
     return JsonResponse({'programs': program_list})
 
+@student_required
 def logout_stud(request):
     uname = request.session.get('uname')
     print(uname)
@@ -189,6 +211,7 @@ def logout_stud(request):
     auth_logout(request)
     return render(request,'logout.html')
 
+@student_required
 def view_allotment_stud(request):
     setv = Set.objects.first()
     if setv.Show_Allotted == 1:
@@ -201,6 +224,7 @@ def view_allotment_stud(request):
         return render(request, 'deny_allotment.html')
 
 @require_POST
+@student_required
 def update_allotment(request):
     uname = request.session.get('uname')
     stud = Student.objects.filter(Student_ID=uname).first()
@@ -224,26 +248,31 @@ def update_allotment(request):
 
     return redirect('home')
     
+@student_required
 def view_manual(request):
     imgs = image.objects.filter(flag=0)
     print(imgs)
     return render(request,'stud_manual.html',{'images':imgs})
 
+@student_required
 def college_list(request):
     colleges = Institute.objects.all().order_by('College_ID')
     #stud = Student.objects.all().order_by('Rank')
     return render(request, 'college_list.html', {'colleges': colleges})
 
+@student_required
 def college_detail(request, college_id):
     college = get_object_or_404(Institute, pk=college_id)
     seat_matrix = SeatMatrix.objects.filter(College_ID=college_id)
     return render(request, 'college_detail.html', {'college': college, 'seat_matrix': seat_matrix})
 
+@student_required
 def prev_allotment(request):
     previous=Previous.objects.all().exclude(Rank=0).order_by('Rank')
     return render(request,'prev_allotment_stud.html',{'students':previous})
     pass
 
+@student_required
 def curr_allotment(request):
     setv = Set.objects.first()
     if(setv.Show_Allotted==1):
