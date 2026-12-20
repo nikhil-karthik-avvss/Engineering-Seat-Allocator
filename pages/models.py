@@ -226,8 +226,8 @@ class Student(models.Model):
     Rank = models.IntegerField(default=0, blank=True, null=True)
     Allotted_College = models.CharField(max_length=100, default='TBD', blank=True)
     Allotted_Course = models.CharField(max_length=100, default='TBD', blank=True)
-    Course_ID = models.IntegerField()
-    Log_Stat = models.IntegerField()
+    Course_ID = models.IntegerField(default=0)
+    Log_Stat = models.IntegerField(default=0)
     Allot_Stat = models.IntegerField(default=1)
     Choice_Number = models.IntegerField(default=0)
     def __str__(self):
@@ -235,7 +235,7 @@ class Student(models.Model):
         
 class RankList(models.Model):
     Rank = models.IntegerField(unique=True, validators=[MinValueValidator(1)])
-    ID = models.IntegerField(unique=True)
+    ID = models.IntegerField(unique=True, db_column='Student_ID')  # 'ID' would clash with the 'id' primary key on case-insensitive SQLite
     Name = models.CharField(max_length=100)
     DOB = models.DateField()
     Fathers_Name = models.CharField(max_length=100)
@@ -336,7 +336,7 @@ class Set(models.Model):
 
 class Aadhar(models.Model):
     QR_Number = models.IntegerField()
-    Aadhar_Number = models.IntegerField()
+    Aadhar_Number = models.BigIntegerField()
     Name = models.CharField(max_length=100)
     DOB = models.DateField(default="2024-01-01")
     Fathers_Name = models.CharField(max_length=100)
@@ -346,7 +346,7 @@ class Aadhar(models.Model):
     
 class MarkSheets(models.Model):
     QR_Number = models.IntegerField()
-    Aadhar_Number = models.IntegerField()
+    Aadhar_Number = models.BigIntegerField()
     Maths = models.IntegerField()
     Physics = models.IntegerField()
     Chemistry = models.IntegerField()

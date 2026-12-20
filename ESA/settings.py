@@ -21,12 +21,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/3.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-u@a43gm6*pd)i5l^$q_0id1r=p+ybo!=$%(qw3^*l+4j!&g_x_'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'dev-only-insecure-key-change-me')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
 
 # Application definition
@@ -80,15 +80,25 @@ WSGI_APPLICATION = 'ESA.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/3.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE' : 'django.db.backends.postgresql',
-        'NAME' : 'esa_base',
-        'USER' : 'postgres',
-        'PASSWORD' : 'ssn@123',
-        'HOST' : 'localhost',
+# SQLite by default; set DB_ENGINE=postgres (plus DB_NAME/DB_USER/DB_PASSWORD/DB_HOST/DB_PORT) to use PostgreSQL
+if os.environ.get('DB_ENGINE') == 'postgres':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ.get('DB_NAME', 'esa_base'),
+            'USER': os.environ.get('DB_USER', 'postgres'),
+            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+            'HOST': os.environ.get('DB_HOST', 'localhost'),
+            'PORT': os.environ.get('DB_PORT', '5432'),
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # Password validation
@@ -119,8 +129,6 @@ TIME_ZONE = 'UTC'
 
 USE_I18N = True
 
-USE_L10N = True
-
 USE_TZ = True
 
 
@@ -140,13 +148,11 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR,'media')
 
-# settings.py
-# Celery Configuration
-CELERY_BROKER_URL = 'redis://localhost:6379/0'  # Replace with your broker URL
-CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'  # Replace with your result backend URL
-CELERY_ACCEPT_CONTENT = ['json']
-CELERY_TASK_SERIALIZER = 'json'
-CELERY_RESULT_SERIALIZER = 'json'
+# Email (OTP). If EMAIL_HOST_PASSWORD is unset the app runs in demo mode:
+# OTPs are logged to the server console and shown on screen instead of emailed.
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', 'esa.py.project@gmail.com')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+DEMO_MODE = not EMAIL_HOST_PASSWORD
 
 # Clear the session when the user closes the browser (if using session cookies)
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True

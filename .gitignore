@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+esa_env/
+.env
+.run/
+db.sqlite3
+demo_docs/
+media/media/**/seed_*

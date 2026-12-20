@@ -55,6 +55,7 @@
 <body>
     <div class="container">
         <h1>Reset Password</h1>
+        {% if demo_otp %}<div class="alert alert-warning">Demo mode (email disabled) &mdash; OTP: <b>{{ demo_otp }}</b></div>{% endif %}
         <form action="{% url 'reset_password' %}" method="post">
             {% csrf_token %}
             <div class="form-group">
