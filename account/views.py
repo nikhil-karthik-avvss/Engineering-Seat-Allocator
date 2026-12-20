@@ -125,8 +125,9 @@ def view_crl(request):
     if(setv.Allow_CRL==0):
         return render(request,'ranklist_deny.html')
     else:
-        all_records = RankList.objects.all()
-        return render(request,'ranklist_view.html',{'students':all_records})
+        all_records = list(RankList.objects.order_by('Rank'))
+        cuts = {'cut_high': all_records[0].Cut_Off_Marks, 'cut_low': all_records[-1].Cut_Off_Marks} if all_records else {}
+        return render(request,'ranklist_view.html',{'students':all_records, **cuts})
 
 @student_required
 def choice(request):
