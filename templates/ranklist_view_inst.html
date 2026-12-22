@@ -1,131 +1,96 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Common Rank List</title>
-    <style>
-        body {
-            font-family: 'Helvetica Neue', Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f4f4f9;
-            color: #333;
-        }
-        .navbar {
-            background-color: #4CAF50;
-            overflow: hidden;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-        .navbar a {
-            float: left;
-            display: block;
-            color: white;
-            text-align: center;
-            padding: 14px 20px;
-            text-decoration: none;
-            transition: background-color 0.3s ease;
-        }
-        .navbar a:hover {
-            background-color: #45a049;
-            color: white;
-        }
-        .container {
-            padding: 40px;
-            max-width: 900px;
-            margin: 40px auto;
-            background-color: white;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            border-radius: 10px;
-        }
-        h1 {
-            text-align: center;
-            color: #333;
-            margin-bottom: 20px;
-        }
-        .info-box {
-            border: 1px solid #ddd;
-            padding: 20px;
-            margin: 20px 0;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            border-radius: 8px;
-            background-color: #fff;
-        }
-        .info-box h2 {
-            margin-top: 0;
-            color: #4CAF50;
-        }
-        .info-box p {
-            margin-bottom: 0;
-            line-height: 1.6;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
-            text-align: left;
-        }
-        th {
-            background-color: #4CAF50;
-            color: white;
-        }
-        tr:nth-child(even) {
-            background-color: #f2f2f2;
-        }
-        tr:hover {
-            background-color: #ddd;
-        }
-        @media screen and (max-width: 600px) {
-            .navbar a {
-                float: none;
-                display: block;
-                text-align: left;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="navbar">
-  <a href="{% url 'institute_home' %}">Home</a>
-  <a href="{% url 'profile' %}">Profile</a>
-  <a href="{% url 'view_crl_inst' %}">Common Rank List</a>
-  <a href="{% url 'seatmatrix_input' %}">Seat Matrix</a>
-  <a href="{% url 'view_allotment_inst' %}">Allotment Order</a>
-  <a href="{% url 'download_manual' %}">Manual</a>
-  <a href="{% url 'logout' %}">Log-out</a>
-</div>
+{% extends "institute_base.html" %}
+{% block title %}Common Rank List{% endblock %}
+{% block extra_css %}
+<style>
+    .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
 
-    <div class="container">
-        <h1>Common Rank List</h1>
-        <div class="info-box">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Rank</th>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Cut-Off</th>
-                        <th>DOB</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for student in students %}
-                    <tr>
-                        <td>{{ student.Rank }}</td>
-                        <td>{{ student.ID }}</td>
-                        <td>{{ student.Name }}</td>
-                        <td>{{ student.Cut_Off_Marks }}</td>
-                        <td>{{ student.DOB }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-</body>
-</html>
+    .tools { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    .search { position: relative; flex: 1; max-width: 420px; }
+    .search input { width: 100%; padding: 11px 14px; font: inherit; font-size: 15px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); }
+    .search input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(31,79,216,.15); }
+    .count { font-size: 14px; color: var(--ink-2); }
 
+    .wrap { background: var(--sheet); border: 1px solid var(--line); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+    th { position: sticky; top: 0; background: #eef2f7; text-align: left; font-weight: 600; font-size: 13.5px; color: var(--ink-2); padding: 12px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td { padding: 12px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #f7f9fc; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    td.rk { font-family: var(--display); font-weight: 800; font-size: 18px; width: 80px; }
+    td.nm { font-weight: 500; white-space: normal; }
+    td.cut { font-weight: 600; }
+    .none { display: none; padding: 40px 16px; text-align: center; color: var(--ink-2); }
+    .note { margin-top: 16px; font-size: 13.5px; color: var(--ink-2); max-width: 80ch; }
+    @media (max-width: 900px) { .hide-s { display: none; } }
+</style>
+{% endblock %}
+{% block page %}
+        <header class="head">
+            <div>
+                <h1 class="title">Common Rank List</h1>
+                <p class="lead">{{ students|length }} verified students ranked by cut-off.{% if students %} Cut-offs run from {{ cut_high|floatformat:"-2" }} down to {{ cut_low|floatformat:"-2" }}.{% endif %}</p>
+            </div>        </header>
+
+        <main>
+            <div class="tools">
+                <div class="search">
+                    <input type="search" id="q" placeholder="Search by name or student ID" aria-label="Search the rank list" autocomplete="off">
+                </div>
+                <div class="count" id="count" aria-live="polite"></div>
+            </div>
+
+            <div class="wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th class="num">Cut-off</th>
+                            <th class="num hide-s">Maths</th>
+                            <th class="num hide-s">Physics</th>
+                            <th class="num hide-s">Chemistry</th>
+                            <th class="hide-s">Date of birth</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rows">
+                        {% for student in students %}
+                        <tr>
+                            <td class="rk">{{ student.Rank }}</td>
+                            <td>{{ student.ID }}</td>
+                            <td class="nm">{{ student.Name }}</td>
+                            <td class="num cut">{{ student.Cut_Off_Marks|floatformat:"-2" }}</td>
+                            <td class="num hide-s">{{ student.Maths_Marks|floatformat:"-2" }}</td>
+                            <td class="num hide-s">{{ student.Physics_Marks|floatformat:"-2" }}</td>
+                            <td class="num hide-s">{{ student.Chemistry_Marks|floatformat:"-2" }}</td>
+                            <td class="hide-s">{{ student.DOB|date:"d M Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="none" id="none">No student matches your search.</div>
+            </div>
+
+            <p class="note">Ties in cut-off are broken by Maths, then Physics, then Chemistry marks, then by the older date of birth, then by name.</p>
+        </main>
+
+        <script>
+            (function () {
+                var rows = Array.prototype.slice.call(document.querySelectorAll('#rows tr'));
+                var q = document.getElementById('q'), count = document.getElementById('count'), none = document.getElementById('none');
+                function update() {
+                    var term = q.value.trim().toLowerCase(), shown = 0;
+                    rows.forEach(function (r) {
+                        var hit = !term || r.textContent.toLowerCase().indexOf(term) !== -1;
+                        r.style.display = hit ? '' : 'none';
+                        if (hit) shown++;
+                    });
+                    count.textContent = term ? shown + ' of ' + rows.length + ' shown' : rows.length + ' students';
+                    none.style.display = shown ? 'none' : 'block';
+                }
+                q.addEventListener('input', update);
+                update();
+            })();
+        </script>
+{% endblock %}

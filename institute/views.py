@@ -194,12 +194,11 @@ def seatmatrix_input(request):
 
 @institute_required
 def view_crl_inst(request):
-    setv = Set.objects.first()
-    if(setv.Allow_CRL==0):
-        return render(request,'ranklist_deny_inst.html')
-    else:
-        all_records = RankList.objects.all()
-        return render(request,'ranklist_view_inst.html',{'students':all_records})
+    if Set.objects.first().Allow_CRL == 0:
+        return render(request, 'ranklist_deny_inst.html')
+    students = list(RankList.objects.order_by('Rank'))
+    cuts = {'cut_high': students[0].Cut_Off_Marks, 'cut_low': students[-1].Cut_Off_Marks} if students else {}
+    return render(request, 'ranklist_view_inst.html', {'students': students, **cuts})
 
 @institute_required
 def logout(request):
