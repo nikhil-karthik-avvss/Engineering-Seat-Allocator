@@ -1,0 +1,101 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Student registration{% endblock %} | Engineering Seat Allocator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    {% include "_icons.html" %}
+    <style>
+        :root { --paper: #f4f6f9; --sheet: #fff; --ink: #0e2238; --ink-2: #4a5b70; --line: #d5dce6; --blue: #1f4fd8; --done: #0f766e; --now: #e8590c; --bad: #b91c1c;
+                --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --body: 'Public Sans', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--body); background: var(--paper); color: var(--ink); line-height: 1.5; min-height: 100vh; }
+        a { color: var(--blue); }
+        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+        .top { background: var(--ink); color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 40px; }
+        .top .brand { display: flex; align-items: center; gap: 12px; font-family: var(--display); font-weight: 800; font-size: 18px; color: #fff; text-decoration: none; }
+        .top img { width: 32px; height: 32px; }
+        .top .who { font-size: 14.5px; color: #c4d0e0; }
+        .top .who a { color: #fff; font-weight: 600; margin-left: 6px; }
+        .head { padding: 36px 40px 30px; border-bottom: 1px solid var(--line); background-color: var(--paper);
+                background-image: linear-gradient(to right, rgba(31,79,216,.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(31,79,216,.07) 1px, transparent 1px); background-size: 32px 32px; }
+        .wrap { max-width: 940px; margin: 0 auto; }
+        h1.title { font-family: var(--display); font-weight: 800; font-size: clamp(28px, 3.4vw, 38px); letter-spacing: -1px; line-height: 1.1; }
+        .steps { list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 26px; position: relative; }
+        .steps::before { content: ''; position: absolute; top: 13px; left: calc(100% / 12); right: calc(100% / 12); height: 2px; background: var(--line); }
+        .steps li { position: relative; text-align: center; font-size: 13.5px; color: var(--ink-2); }
+        .steps .n { width: 28px; height: 28px; border-radius: 50%; margin: 0 auto 8px; background: var(--paper); border: 2px solid var(--line); display: grid; place-items: center; font-size: 12px; font-weight: 600; position: relative; z-index: 1; }
+        .steps li.done .n { background: var(--done); border-color: var(--done); color: #fff; }
+        .steps li.done { color: var(--done); }
+        .steps li.current .n { background: #fff; border-color: var(--now); color: var(--now); box-shadow: 0 0 0 5px rgba(232,89,12,.16); }
+        .steps li.current { color: var(--ink); font-weight: 600; }
+        .steps a { color: inherit; text-decoration: none; }
+        .steps a:hover span.l { text-decoration: underline; }
+        main { padding: 36px 40px 64px; }
+        .card { background: var(--sheet); border: 1px solid var(--line); padding: 34px 38px; }
+        .card h2 { font-family: var(--display); font-size: 26px; font-weight: 700; letter-spacing: -.5px; line-height: 1.15; }
+        .card > .lead { margin-top: 8px; color: var(--ink-2); font-size: 15px; max-width: 62ch; }
+        form.f { margin-top: 26px; display: grid; gap: 20px; }
+        .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .field label { display: block; font-weight: 600; font-size: 14.5px; margin-bottom: 6px; }
+        input[type=text], input[type=email], input[type=number], input[type=date], input[type=password], select, textarea { width: 100%; font: inherit; font-size: 15px; padding: 11px 13px; border: 1px solid #b9c4d3; border-radius: 4px; background: #fff; color: var(--ink); }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(31,79,216,.15); }
+        .field.bad input, .field.bad select, .field.bad textarea { border-color: var(--bad); }
+        .hint { margin-top: 5px; font-size: 13.5px; color: var(--ink-2); }
+        .err { margin-top: 5px; font-size: 14px; color: var(--bad); font-weight: 500; }
+        .alert { padding: 13px 16px; font-size: 14.5px; border: 1px solid; border-left-width: 4px; }
+        .alert.err-box { background: #fef2f2; border-color: #fecaca; border-left-color: var(--bad); color: #7f1d1d; }
+        .alert.ok-box { background: #ecfdf5; border-color: #a7f3d0; border-left-color: var(--done); color: #065f46; }
+        .alert.info-box { background: #fff7ed; border-color: #fed7aa; border-left-color: var(--now); color: #7c2d12; }
+        .alert ul { margin: 6px 0 0 18px; }
+        .alert b { font-weight: 600; }
+        .actions { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+        .btn { display: inline-block; background: var(--now); color: #fff; font: inherit; font-weight: 600; font-size: 15px; padding: 12px 26px; border: 0; border-radius: 4px; cursor: pointer; text-decoration: none; }
+        .btn:hover { background: #c94a06; }
+        .btn.dark { background: var(--ink); }
+        .btn.dark:hover { background: #0a1828; }
+        .link { font: inherit; font-size: 14.5px; font-weight: 600; color: var(--blue); background: none; border: 0; border-bottom: 1px solid currentColor; padding: 1px 0; cursor: pointer; text-decoration: none; }
+        .link:disabled { color: var(--ink-2); border-color: transparent; cursor: default; }
+        .back { font-size: 14.5px; color: var(--ink-2); }
+        @media (max-width: 760px) {
+            .top, .head, main { padding-left: 20px; padding-right: 20px; }
+            .top .who { display: none; }
+            .card { padding: 24px 20px; }
+            .grid2 { grid-template-columns: 1fr; }
+            .steps li span.l { display: none; }
+            .steps li.current span.l { display: block; position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; top: 36px; }
+            .steps { margin-bottom: 24px; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="top">
+        <a class="brand" href="{% url 'index' %}"><img src="{% static 'icons/favicon.svg' %}" alt="">Engineering Seat Allocator</a>
+        <div class="who">Already registered?<a href="{% url 'index' %}">Sign in</a></div>
+    </div>
+    <header class="head">
+        <div class="wrap">
+            <h1 class="title">Student registration</h1>
+            {% if steps %}
+            <ol class="steps" aria-label="Registration progress">
+                {% for s in steps %}
+                <li class="{{ s.state }}"{% if s.state == 'current' %} aria-current="step"{% endif %}>
+                    {% if s.url %}<a href="{% url s.url %}">{% endif %}<span class="n">{{ s.n }}</span><span class="l">{{ s.label }}</span>{% if s.url %}</a>{% endif %}
+                </li>
+                {% endfor %}
+            </ol>
+            {% endif %}
+        </div>
+    </header>
+    <main>
+        <div class="wrap">
+            {% for m in messages %}<div class="alert {% if m.tags == 'error' %}err-box{% else %}ok-box{% endif %}" role="status" style="margin-bottom:20px">{{ m }}</div>{% endfor %}
+            {% block page %}{% endblock %}
+        </div>
+    </main>
+</body>
+</html>

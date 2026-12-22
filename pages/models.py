@@ -206,6 +206,7 @@ class Student(PasswordMixin):
     Address = models.TextField()
     Fathers_Name = models.CharField(max_length=100)
     Mothers_Name = models.CharField(max_length=100)
+    Aadhar_Number = models.BigIntegerField(null=True, blank=True, unique=True)  # read from the verified Aadhaar record; stops one person registering twice
     Aadhar_Card = models.FileField(upload_to='media/aadhar/', blank=True, null=True)
     School_Name12th = models.CharField(max_length=100)
 

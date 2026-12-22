@@ -259,7 +259,7 @@ class Command(BaseCommand):
             ('Name', p['name']), ('School', school[:30]), ('Board', BOARD_10[board]), ('Result', 'PASS')], 9000 + n)
         tc_img = make_document('Transfer Certificate', '#6c4f9c', [
             ('Name', p['name']), ('School', school[:30]), ('Conduct', 'Good'), ('Year of leaving', YEAR_12)], 9500 + n)
-        return dict(m=m, p=ph, c=ch, cutoff=cutoff, board=board, school=school, aadhar=aadhar_img, mark=mark_img,
+        return dict(aadhar_no=aadhar_no, m=m, p=ph, c=ch, cutoff=cutoff, board=board, school=school, aadhar=aadhar_img, mark=mark_img,
                     tenth=tenth_img, tc=tc_img, photo=make_photo(p['name'], rng.choice(['#2e86c1', '#16a085', '#8e44ad', '#d35400'])))
 
     def seed_students(self, rng, count, offered):
@@ -278,7 +278,7 @@ class Command(BaseCommand):
                 Maths_Marks=r['m'] if ok else 0, Physics_Marks=r['p'] if ok else 0,
                 Chemistry_Marks=r['c'] if ok else 0, Cut_Off_Marks=r['cutoff'] if ok else 0,
                 School_Name10th=r['school'], Board_10th=BOARD_10[r['board']], tenth_year=YEAR_12 - 2,
-                twelfth_year=YEAR_12)
+                twelfth_year=YEAR_12, Aadhar_Number=r['aadhar_no'])
             stud.Aadhar_Card.save(f'{slug}_aadhar.jpg', ContentFile(r['aadhar']), save=False)
             stud.Certificate_12th.save(f'{slug}_12th.jpg', ContentFile(r['mark']), save=False)
             stud.Certificate_10th.save(f'{slug}_10th.jpg', ContentFile(r['tenth']), save=False)
@@ -310,7 +310,7 @@ class Command(BaseCommand):
             for fname, key in [('aadhar.jpg', 'aadhar'), ('12th_marksheet.jpg', 'mark'), ('10th_certificate.jpg', 'tenth'),
                                ('transfer_certificate.jpg', 'tc'), ('photo.jpg', 'photo')]:
                 (d / fname).write_bytes(r[key])
-            notes += [f'== {folder}' + (' (Aadhaar name has a typo -> account is created but blocked)' if mismatch else ''),
+            notes += [f'== {folder}' + (' (Aadhaar name has a typo -> registration is rejected with the reason)' if mismatch else ''),
                       f'Name: {p["name"]}', f'DOB: {p["dob"].isoformat()}', f'Address: {p["address"]}',
                       f'Father\'s name: {p["father"]}', f'Mother\'s name: {p["mother"]}',
                       f'12th: {r["school"]} / {r["board"]} / {YEAR_12}  (M {r["m"]}, P {r["p"]}, C {r["c"]})',

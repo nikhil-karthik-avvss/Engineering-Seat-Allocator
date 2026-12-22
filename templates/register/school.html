@@ -1,0 +1,33 @@
+{% extends "register/base.html" %}
+{% block title %}School{% endblock %}
+{% block extra_css %}<style>.group + .group { margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--line); } .group h3 { font-family: var(--display); font-size: 18px; margin-bottom: 16px; }</style>{% endblock %}
+{% block page %}
+<section class="card">
+    <h2>Your schooling</h2>
+    <p class="lead">Tell us where you studied. Your marks are read from your marksheet, so you do not type them.</p>
+    <form class="f" method="post" novalidate>
+        {% csrf_token %}
+        <div class="group">
+            <h3>12th standard</h3>
+            <div style="display:grid;gap:20px">
+                {% include "register/_field.html" with field=form.twelfth_school %}
+                <div class="grid2">
+                    {% include "register/_field.html" with field=form.twelfth_board %}
+                    {% include "register/_field.html" with field=form.twelfth_year %}
+                </div>
+            </div>
+        </div>
+        <div class="group">
+            <h3>10th standard</h3>
+            <div style="display:grid;gap:20px">
+                {% include "register/_field.html" with field=form.tenth_school %}
+                <div class="grid2">
+                    {% include "register/_field.html" with field=form.tenth_board %}
+                    {% include "register/_field.html" with field=form.tenth_year %}
+                </div>
+            </div>
+        </div>
+        <div class="actions"><a class="back" href="{% url 'register_personal' %}">Back</a><button class="btn" type="submit">Continue</button></div>
+    </form>
+</section>
+{% endblock %}

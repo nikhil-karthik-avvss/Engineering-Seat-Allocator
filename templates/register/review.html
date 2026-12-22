@@ -1,0 +1,74 @@
+{% extends "register/base.html" %}
+{% block title %}Review{% endblock %}
+{% block extra_css %}
+<style>
+    .cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px; margin-top: 26px; align-items: start; }
+    .sum h3 { font-family: var(--display); font-size: 17px; margin: 0 0 6px; }
+    .sum + .sum { margin-top: 24px; }
+    dl > div { display: grid; grid-template-columns: 130px 1fr; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+    dl > div:last-child { border-bottom: 0; }
+    dt { color: var(--ink-2); }
+    dd { font-weight: 500; overflow-wrap: anywhere; }
+    .photo { width: 112px; height: 140px; object-fit: cover; border: 1px solid var(--line); outline: 4px solid #fff; box-shadow: 0 0 0 5px rgba(31,79,216,.14); margin-bottom: 18px; }
+    .marks { background: #f0fdfa; border: 1px solid #99d5cf; padding: 18px 20px; }
+    .marks h3 { font-family: var(--display); font-size: 17px; }
+    .marks p { font-size: 13.5px; color: var(--ink-2); margin: 2px 0 10px; }
+    .marks dl > div { grid-template-columns: 1fr auto; border-color: #cdeae6; }
+    .marks dd { font-variant-numeric: tabular-nums; font-weight: 700; }
+    .agree { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; }
+    .agree input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+    .agree label { font-weight: 500; margin: 0; }
+    .account { padding: 22px 24px; border: 1px solid var(--line); background: #fbfcfe; }
+    .account h3 { font-family: var(--display); font-size: 18px; margin-bottom: 4px; }
+    @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+{% block page %}
+<section class="card">
+    <h2>Check everything, then create your account</h2>
+    <p class="lead">Your documents matched your details. Look over the summary. Use the steps above to change anything before you submit.</p>
+    <div class="cols">
+        <div>
+            <div class="sum">
+                <img class="photo" src="{{ photo_url }}" alt="Your photo">
+                <h3>About you</h3>
+                <dl>{% for k, v in details %}<div><dt>{{ k }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>
+            </div>
+            <div class="sum">
+                <h3>Schooling</h3>
+                <dl>{% for k, v in school_rows %}<div><dt>{{ k }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>
+            </div>
+            <div class="sum">
+                <h3>Documents</h3>
+                <dl>{% for k, v in docs %}<div><dt>{{ k }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>
+            </div>
+        </div>
+        <div>
+            <div class="marks">
+                <h3>Marks read from your marksheet</h3>
+                <p>These come from the record behind the QR code, not from the form.</p>
+                <dl>
+                    <div><dt>Maths</dt><dd>{{ facts.maths }}</dd></div>
+                    <div><dt>Physics</dt><dd>{{ facts.physics }}</dd></div>
+                    <div><dt>Chemistry</dt><dd>{{ facts.chemistry }}</dd></div>
+                    <div><dt>Cut-off (out of 200)</dt><dd>{{ facts.cutoff }}</dd></div>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <form class="f account" method="post" novalidate style="margin-top:30px">
+        {% csrf_token %}
+        <div><h3>Choose a password</h3><p class="hint">You sign in with your Student ID and this password. We email you the ID.</p></div>
+        {% if form.non_field_errors %}<div class="alert err-box" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+        <div class="grid2">
+            {% include "register/_field.html" with field=form.password hint="At least 8 characters. Avoid common passwords and all-digit passwords." %}
+            {% include "register/_field.html" with field=form.confirm %}
+        </div>
+        <div class="field{% if form.agree.errors %} bad{% endif %}">
+            <div class="agree">{{ form.agree }}<label for="{{ form.agree.id_for_label }}">{{ form.agree.label }}</label></div>
+            {% for e in form.agree.errors %}<p class="err" role="alert">{{ e }}</p>{% endfor %}
+        </div>
+        <div class="actions"><a class="back" href="{% url 'register_documents' %}">Back</a><button class="btn" type="submit">Create my account</button></div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "register/base.html" %}
+{% block title %}Documents{% endblock %}
+{% block extra_css %}
+<style>
+    .docs { display: grid; gap: 0; border: 1px solid var(--line); }
+    .doc { display: grid; grid-template-columns: 210px 1fr; gap: 16px; align-items: start; padding: 16px 18px; border-top: 1px solid var(--line); }
+    .doc:first-child { border-top: 0; }
+    .doc label { font-weight: 600; font-size: 14.5px; padding-top: 9px; }
+    .doc input[type=file] { width: 100%; font: inherit; font-size: 14px; padding: 7px; border: 1px dashed #b9c4d3; background: #f9fbfd; border-radius: 4px; }
+    .doc.bad input[type=file] { border-color: var(--bad); }
+    .have { margin-top: 6px; font-size: 13.5px; color: var(--done); font-weight: 500; overflow-wrap: anywhere; }
+    @media (max-width: 760px) { .doc { grid-template-columns: 1fr; gap: 4px; } .doc label { padding-top: 0; } }
+</style>
+{% endblock %}
+{% block page %}
+<section class="card">
+    <h2>Upload your documents</h2>
+    <p class="lead">JPG or PNG, up to 5 MB each. Photograph or scan the whole page. The QR code on your Aadhaar card and 12th marksheet must be sharp, because we read it to check your details and fetch your marks.</p>
+    <form class="f" method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if problems %}
+        <div class="alert err-box" role="alert"><b>We could not verify your documents.</b> Fix the following and submit again. Documents you have already uploaded are kept.
+            <ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
+            <p style="margin-top:8px">If a detail you typed is wrong, <a href="{% url 'register_personal' %}">edit your details</a> or <a href="{% url 'register_school' %}">your schooling</a>. If the document is wrong, upload the right one below.</p>
+        </div>
+        {% endif %}
+        <div class="docs">
+            {% for r in rows %}
+            <div class="doc{% if r.field.errors %} bad{% endif %}">
+                <label for="{{ r.field.id_for_label }}">{{ r.label }}</label>
+                <div>
+                    {{ r.field }}
+                    {% if r.have %}<p class="have">Uploaded: {{ r.have.orig }}. Choose a file only to replace it.</p>{% endif %}
+                    {% for e in r.field.errors %}<p class="err" role="alert">{{ e }}</p>{% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="actions"><a class="back" href="{% url 'register_school' %}">Back</a><button class="btn" type="submit">Check documents</button></div>
+    </form>
+</section>
+{% endblock %}

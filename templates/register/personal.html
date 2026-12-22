@@ -1,0 +1,20 @@
+{% extends "register/base.html" %}
+{% block title %}About you{% endblock %}
+{% block page %}
+<section class="card">
+    <h2>About you</h2>
+    <p class="lead">Type your details exactly as they appear on your Aadhaar card. We compare them with your documents later, and a different spelling will be rejected.</p>
+    <form class="f" method="post" novalidate>
+        {% csrf_token %}
+        {% include "register/_field.html" with field=form.name %}
+        <div class="grid2">
+            {% include "register/_field.html" with field=form.dob %}
+            <div></div>
+            {% include "register/_field.html" with field=form.father_name %}
+            {% include "register/_field.html" with field=form.mother_name %}
+        </div>
+        {% include "register/_field.html" with field=form.address hint="House or flat number, street, city and PIN code." %}
+        <div class="actions"><span class="back">Verified: {{ request.session.reg.email }}</span><button class="btn" type="submit">Continue</button></div>
+    </form>
+</section>
+{% endblock %}

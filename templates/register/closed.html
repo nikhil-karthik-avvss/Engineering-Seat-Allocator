@@ -1,0 +1,9 @@
+{% extends "register/base.html" %}
+{% block title %}Registration closed{% endblock %}
+{% block page %}
+<section class="card">
+    <h2>Registration is not open</h2>
+    <p class="lead">New students can register only while the registration window is open. It is closed at the moment, so you cannot create an account.</p>
+    <div class="actions" style="margin-top:24px"><a class="btn dark" href="{% url 'index' %}">Back to sign in</a></div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "register/base.html" %}
+{% block title %}Your email{% endblock %}
+{% block page %}
+<section class="card">
+    <h2>Start with your email address</h2>
+    <p class="lead">We send a 6-digit code to this address to confirm that it is yours. It is also where we send your Student ID.</p>
+    <form class="f" method="post" novalidate>
+        {% csrf_token %}
+        {% include "register/_field.html" with field=form.email hint="Use an address you can open right now." %}
+        {% if existing %}
+        <div class="alert info-box">This email already has an account. <a href="{% url 'index' %}">Sign in</a>, or <a href="{% url 'pass_enter' %}">reset your password</a> if you have forgotten it.</div>
+        {% endif %}
+        <div class="actions"><span class="back">Takes about five minutes. Keep your Aadhaar card and marksheets ready.</span><button class="btn" type="submit">Send code</button></div>
+    </form>
+</section>
+{% endblock %}

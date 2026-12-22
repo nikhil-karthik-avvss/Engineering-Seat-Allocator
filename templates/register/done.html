@@ -1,0 +1,13 @@
+{% extends "register/base.html" %}
+{% block title %}Registered{% endblock %}
+{% block extra_css %}<style>.id { font-family: var(--display); font-weight: 800; font-size: clamp(48px, 9vw, 84px); letter-spacing: -3px; line-height: 1; margin: 20px 0 6px; } .next { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--ink-2); max-width: 62ch; }</style>{% endblock %}
+{% block page %}
+<section class="card">
+    <h2>You are registered, {{ done.name }}</h2>
+    <p class="lead">Your documents were verified and your account is ready. This is your Student ID. You sign in with it.</p>
+    <div class="id" aria-label="Student ID {{ done.id }}">{{ done.id }}</div>
+    <p class="hint">We also sent it to {{ done.email }}.</p>
+    <div class="actions" style="margin-top:24px"><a class="btn" href="{% url 'index' %}">Sign in</a></div>
+    <p class="next">Your rank appears on the common rank list once registration closes. Until then you can sign in to check your profile and read the manual.</p>
+</section>
+{% endblock %}
