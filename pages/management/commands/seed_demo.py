@@ -44,6 +44,16 @@ STUDENT_MANUAL = [
     ('manual_10_profile.png', 'User Profile', 'Check your details and open the documents you uploaded.'),
 ]
 
+INSTITUTE_MANUAL = [
+    ('imanual_01_sign-in.png', 'Sign in', 'Enter your College ID and password on the home page. The portal takes you to the institute area automatically.'),
+    ('imanual_02_home.png', 'Your home page', 'See where counselling stands, what to do next, and your seats and fees at a glance.'),
+    ('imanual_03_profile.png', 'Profile', 'Check the details students see: address, contact, fees and facilities.'),
+    ('imanual_04_seat-matrix-entry.png', 'Seat Matrix: enter your seats', 'Add one row per programme with its seat intake. You can submit once, so check the totals first.'),
+    ('imanual_05_seat-matrix.png', 'Seat Matrix: your submitted seats', 'After you submit, this page lists your programmes and seats. It cannot be edited.'),
+    ('imanual_06_rank-list.png', 'Common Rank List', 'The merit order of every verified student. Search by name or student ID.'),
+    ('imanual_07_allotment.png', 'Allotment Order', 'See the students placed at your college, their programme and whether they accepted.'),
+]
+
 # Fictional colleges, roughly from most to least sought after
 COLLEGES = [
     ('Kaveri Institute of Technology', 'Guindy, Chennai - 600025', 'Dr. R. Meenakshi', 85000, 'Yes', 'No'),
@@ -323,7 +333,7 @@ class Command(BaseCommand):
         for filename, title, text in STUDENT_MANUAL:
             if (photos / filename).exists():
                 image.objects.create(flag=0, img=f'media/photos/{filename}', desc=f'{title}\n{text}')
-        # Institute manual: the older screenshots, captioned by step number
-        shots = sorted(p for p in photos.glob('Screenshot_from_2024-06-17_*.png') if p.stem.count('_') == 3)  # skip Django's suffixed copies
-        for step, shot in enumerate(shots, start=1):
-            image.objects.create(flag=1, img=f'media/photos/{shot.name}', desc=f'Step {step}')
+        # Institute manual: same "title\nexplanation" captions
+        for filename, title, text in INSTITUTE_MANUAL:
+            if (photos / filename).exists():
+                image.objects.create(flag=1, img=f'media/photos/{filename}', desc=f'{title}\n{text}')

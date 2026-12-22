@@ -177,5 +177,9 @@ def view_allotment_inst(request):
 
 @institute_required
 def download_manual(request):
-    imgs = image.objects.filter(flag=1)
-    return render(request,'inst_manual.html',{'images':imgs})
+    # Each caption is stored as "title\nexplanation"
+    steps = []
+    for img in image.objects.filter(flag=1).order_by('id'):
+        title, _, text = img.desc.partition('\n')
+        steps.append({'title': title, 'text': text, 'url': img.img.url})
+    return render(request, 'inst_manual.html', {'steps': steps})
