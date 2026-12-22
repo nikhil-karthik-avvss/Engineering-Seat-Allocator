@@ -73,26 +73,14 @@ def institute_home(request):
 
 @institute_required
 def profile(request):
-    uname = request.session.get('uname')
-    institute = Institute.objects.filter(College_ID=uname).first()
-    
-    if institute:
-        request.session['College_ID'] = institute.College_ID
-        request.session['College_Image_URL'] = institute.College_Image_URL
-        request.session['College_Name'] = institute.College_Name
-        request.session['Address'] = institute.Address
-        request.session['Administrator_Name'] = institute.Administrator_Name
-        request.session['Contact_Number'] = institute.Contact_Number
-        request.session['Tution_Fee'] = institute.Tution_Fee
-        request.session['Hostel_Fee_Min'] = institute.Hostel_Fee_min
-        request.session['Hostel_Fee_Max'] = institute.Hostel_Fee_max
-        request.session['Bus_Fee'] = institute.Bus_Fee
-        request.session['Mand_Bus'] = institute.Mand_Bus
-        request.session['Mess_Inc'] = institute.Mess_Inc
-        request.session['Web'] = institute.Web
-
-    # Render the profile template
-    return render(request, 'institute_profile.html')
+    institute = Institute.objects.filter(College_ID=request.session.get('uname')).first()
+    if institute is None:
+        return redirect('index')
+    return render(request, 'institute_profile.html', {
+        'institute': institute,
+        'tuition': inr(institute.Tution_Fee), 'hostel_min': inr(institute.Hostel_Fee_min),
+        'hostel_max': inr(institute.Hostel_Fee_max), 'bus': inr(institute.Bus_Fee),
+    })
 
 
 @institute_required
