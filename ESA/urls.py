@@ -27,4 +27,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
 ]
 
+urlpatterns += [path('favicon.ico', RedirectView.as_view(url='/static/icons/favicon.ico', permanent=True))]
 urlpatterns = urlpatterns + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

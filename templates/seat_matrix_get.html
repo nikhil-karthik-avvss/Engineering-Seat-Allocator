@@ -1,234 +1,160 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Seat Matrix</title>
-  <style>
-    body {
-      font-family: 'Helvetica Neue', Arial, sans-serif;
-      margin: 0;
-      padding: 0;
-      background-color: #f4f4f9;
-      color: #333;
-    }
-    .navbar {
-      background-color: #4CAF50;
-      overflow: hidden;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    }
-    .navbar a {
-      float: left;
-      display: block;
-      color: white;
-      text-align: center;
-      padding: 14px 20px;
-      text-decoration: none;
-      transition: background-color 0.3s ease;
-    }
-    .navbar a:hover {
-      background-color: #45a049;
-      color: white;
-    }
-    .container {
-      padding: 40px;
-      max-width: 900px;
-      margin: 0 auto;
-      background-color: white;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      border-radius: 10px;
-    }
-    .info-box {
-      border: 1px solid #ddd;
-      padding: 20px;
-      margin: 20px 0;
-      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-      border-radius: 8px;
-      background-color: #fff;
-    }
-    .info-box h2 {
-      margin-top: 0;
-      color: #4CAF50;
-    }
-    .info-box p {
-      margin-bottom: 0;
-      line-height: 1.6;
-    }
-    @media screen and (max-width: 600px) {
-      .navbar a {
-        float: none;
-        display: block;
-        text-align: left;
-      }
-    }
-    .main-content {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      padding: 20px;
-    }
-    .container {
-      flex: 1;
-      background-color: #fff;
-      padding: 20px;
-      margin: 20px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      border-radius: 10px;
-    }
-    .note-box {
-      border: 1px solid #ccc;
-      background-color: #f0f0f0;
-      padding: 15px;
-      margin-top: 20px;
-      border-radius: 5px;
-    }
-    .note-box p {
-      margin: 0;
-      color: #333;
-    }
-    form {
-      margin-top: 20px;
-    }
-    label {
-      display: block;
-      margin-bottom: 8px;
-    }
-    input[type="text"], input[type="number"], select {
-      width: 100%;
-      padding: 8px;
-      margin-bottom: 12px;
-      box-sizing: border-box;
-    }
-    .add-course-btn {
-      background-color: #007bff;
-      color: white;
-      border: none;
-      padding: 10px 20px;
-      margin-bottom: 10px;
-      cursor: pointer;
-    }
-    .delete-btn {
-      background-color: #dc3545;
-      color: white;
-      border: none;
-      padding: 5px 10px;
-      margin-left: 10px;
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body>
+{% extends "institute_base.html" %}
+{% block title %}Seat Matrix{% endblock %}
+{% block extra_css %}
+<style>
+    .layout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); gap: 40px; align-items: start; }
+    .panel { background: var(--sheet); border: 1px solid var(--line); padding: 26px 28px; }
+    .panel h2 { font-family: var(--display); font-size: 19px; font-weight: 700; letter-spacing: -.2px; margin-bottom: 4px; }
+    .panel > p { color: var(--ink-2); font-size: 14.5px; margin-bottom: 18px; }
+    .error { margin-bottom: 20px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 12px 16px; font-size: 14.5px; }
+    .rowhead, .row { display: grid; grid-template-columns: minmax(0, 1fr) 130px 40px; gap: 12px; align-items: center; }
+    .rowhead { font-size: 13.5px; font-weight: 600; color: var(--ink-2); padding-bottom: 8px; }
+    .row { padding: 8px 0; border-top: 1px solid var(--line); }
+    select, input[type=number] { width: 100%; font: inherit; font-size: 14.5px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); }
+    select:focus, input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(31,79,216,.15); }
+    .x { width: 36px; height: 36px; border: 1px solid var(--line); background: #fff; border-radius: 4px; cursor: pointer; font-size: 18px; line-height: 1; color: var(--ink-2); }
+    .x:hover { border-color: #b91c1c; color: #b91c1c; }
+    .tools { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 18px; flex-wrap: wrap; }
+    .link { font: inherit; font-weight: 600; font-size: 14.5px; color: var(--blue); background: none; border: 0; border-bottom: 1px solid currentColor; padding: 2px 0; cursor: pointer; }
+    .btn { display: inline-block; background: var(--now); color: #fff; font: inherit; font-weight: 600; font-size: 14.5px; padding: 11px 22px; border: 0; border-radius: 4px; cursor: pointer; }
+    .btn:hover { background: #c94a06; }
+    .btn.quiet { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .btn.quiet:hover { background: #f7f9fc; }
+    .side { position: sticky; top: 24px; display: grid; gap: 28px; }
+    .sum strong { display: block; font-family: var(--display); font-size: 44px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.05; }
+    .sum span { color: var(--ink-2); font-size: 14px; }
+    .sum .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .rules { list-style: none; font-size: 14.5px; color: var(--ink-2); }
+    .rules li { padding: 8px 0; border-top: 1px solid var(--line); }
+    .rules li:first-child { border-top: 0; padding-top: 0; }
+    dialog { border: 1px solid var(--line); padding: 28px; max-width: 460px; width: calc(100% - 32px); box-shadow: 0 20px 50px rgba(14,34,56,.25); }
+    dialog::backdrop { background: rgba(14,34,56,.5); }
+    dialog h3 { font-family: var(--display); font-size: 20px; }
+    dialog p { margin-top: 8px; color: var(--ink-2); font-size: 14.5px; }
+    dialog .acts { margin-top: 22px; display: flex; gap: 12px; justify-content: flex-end; }
+    @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } .side { position: static; } }
+    @media (max-width: 600px) { .rowhead { display: none; } .row { grid-template-columns: 1fr 96px 36px; } .panel { padding: 20px; } }
+</style>
+{% endblock %}
+{% block page %}
+        <header class="head">
+            <h1 class="title">Seat Matrix</h1>
+            <p class="lead">List every programme {{ institute.College_Name }} offers and how many seats it has. Students choose from this list.</p>
+        </header>
+        <main>
+          <div class="layout">
+            <form method="post" id="form" class="panel" novalidate>
+                {% csrf_token %}
+                <h2>Programmes and seat intake</h2>
+                <p>Add one row per programme.</p>
+                {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+                <div class="rowhead" aria-hidden="true"><span>Programme</span><span>Seat intake</span><span></span></div>
+                <div id="rows">
+                    {% for r in rows %}
+                    <div class="row">
+                        <select name="course{{ forloop.counter }}" aria-label="Programme" required>
+                            <option value="">Select a programme</option>
+                            {% for c in courses %}<option value="{{ c }}"{% if c == r.course %} selected{% endif %}>{{ c }}</option>{% endfor %}
+                        </select>
+                        <input type="number" name="seat_intake{{ forloop.counter }}" min="1" step="1" inputmode="numeric" placeholder="Seats" aria-label="Seat intake" value="{{ r.intake }}" required>
+                        <button type="button" class="x" aria-label="Remove this row">&times;</button>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="tools">
+                    <button type="button" class="link" id="add">Add a programme</button>
+                    <button type="submit" class="btn" id="submit">Review and submit</button>
+                </div>
+            </form>
 
-<div class="navbar">
-  <a href="{% url 'institute_home' %}">Home</a>
-  <a href="{% url 'profile' %}">Profile</a>
-  <a href="{% url 'view_crl_inst' %}">Common Rank List</a>
-  <a href="{% url 'seatmatrix_input' %}">Seat Matrix</a>
-  <a href="{% url 'view_allotment_inst' %}">Allotment Order</a>
-  <a href="{% url 'download_manual' %}">Manual</a>
-  <a href="{% url 'logout' %}">Log-out</a>
-</div>
+            <div class="side">
+                <div class="panel sum" aria-live="polite">
+                    <div class="two">
+                        <div><strong id="t-prog">0</strong><span>Programmes</span></div>
+                        <div><strong id="t-seats">0</strong><span>Seats</span></div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h2>Before you submit</h2>
+                    <ul class="rules">
+                        <li>The seat matrix can be submitted once. You cannot edit it afterwards.</li>
+                        <li>Each programme can appear only once.</li>
+                        <li>Seat intake is the number of seats you want filled through counselling.</li>
+                    </ul>
+                </div>
+            </div>
+          </div>
+        </main>
 
-<div class="main-content">
-  <div class="container">
-    <h1>Seat Matrix</h1>
-    <div class="note-box">
-      <p>The seat matrix for your college can be submitted only once. So, fill this out carefully.</p>
-    </div>
-    <form action="{% url 'seatmatrix_input' %}" method="POST" id="seatMatrixForm">
-      {% csrf_token %}
-      <div id="courseSelections">
-        <div class="course-selection">
-          <label for="course1">Course Name:</label>
-          <select name="course1" required>
-            <option value="" disabled selected>Select a Course</option>
-            {% for course in courses %}
-              <option value="{{ course }}">{{ course }}</option>
-            {% endfor %}
-          </select>
-          <label for="seat_intake1">Seat Intake:</label>
-          <input type="number" name="seat_intake1" required>
-        </div>
-      </div>
-      <button type="button" class="add-course-btn" onclick="addCourse()">Add another course option</button>
-      <input type="submit" value="Submit">
-    </form>
-  </div>
-</div>
+        <dialog id="confirm" aria-labelledby="c-title">
+            <h3 id="c-title">Submit this seat matrix?</h3>
+            <p id="c-text"></p>
+            <div class="acts">
+                <button type="button" class="btn quiet" id="c-back">Keep editing</button>
+                <button type="button" class="btn" id="c-go">Submit seat matrix</button>
+            </div>
+        </dialog>
 
-<script>
-  var maxCourses = {{ courses|length }};
-  var selectedCourses = 1; // Initial course selection count (already one selection box present)
+        <script>
+            (function () {
+                var form = document.getElementById('form'), rows = document.getElementById('rows');
+                var dlg = document.getElementById('confirm');
 
-  function addCourse() {
-    if (selectedCourses >= maxCourses) {
-      alert('Maximum course selections reached.');
-      return;
-    }
-
-    var courseSelections = document.getElementById('courseSelections');
-    var newCourseSelection = document.createElement('div');
-    newCourseSelection.className = 'course-selection';
-
-    var courseLabel = document.createElement('label');
-    courseLabel.textContent = 'Course Name:';
-    var courseSelect = document.createElement('select');
-    courseSelect.name = 'course' + (selectedCourses + 1); // Incremental name attribute
-    courseSelect.required = true;
-
-    var selectedOptions = document.querySelectorAll('select[name^="course"] option:checked');
-    var selectedValues = Array.from(selectedOptions).map(option => option.value);
-
-    var defaultOption = document.createElement('option');
-    defaultOption.value = '';
-    defaultOption.disabled = true;
-    defaultOption.selected = true;
-    defaultOption.textContent = 'Select a Course';
-    courseSelect.appendChild(defaultOption);
-
-    var deleteBtn = document.createElement('button');
-    deleteBtn.className = 'delete-btn';
-    deleteBtn.textContent = 'Delete';
-    deleteBtn.onclick = function() {
-      deleteRow(this);
-    };
-
-    {% for course in courses %}
-      if (!selectedValues.includes('{{ course }}')) {
-        var courseOption = document.createElement('option');
-        courseOption.value = '{{ course }}';
-        courseOption.textContent = '{{ course }}';
-        courseSelect.appendChild(courseOption);
-      }
-    {% endfor %}
-
-    var seatLabel = document.createElement('label');
-    seatLabel.textContent = 'Seat Intake:';
-    var seatInput = document.createElement('input');
-    seatInput.type = 'number';
-    seatInput.name = 'seat_intake' + (selectedCourses + 1); // Incremental name attribute
-    seatInput.required = true;
-
-    newCourseSelection.appendChild(courseLabel);
-    newCourseSelection.appendChild(courseSelect);
-    newCourseSelection.appendChild(seatLabel);
-    newCourseSelection.appendChild(seatInput);
-
-    if (selectedCourses > 0) {
-      newCourseSelection.appendChild(deleteBtn);
-    }
-
-    courseSelections.appendChild(newCourseSelection);
-    selectedCourses++;
-  }
-
-  function deleteRow(btn) {
-    var row = btn.parentNode;
-    row.parentNode.removeChild(row);
-    selectedCourses--; // Update the course count when deleting a row
-  }
-</script>
-
-</body>
-</html>
-
+                function renumber() {
+                    Array.prototype.forEach.call(rows.children, function (row, i) {
+                        row.querySelector('select').name = 'course' + (i + 1);
+                        row.querySelector('input').name = 'seat_intake' + (i + 1);
+                    });
+                }
+                // A programme already used in one row is unavailable in the others
+                function sync() {
+                    var used = {};
+                    var selects = rows.querySelectorAll('select');
+                    Array.prototype.forEach.call(selects, function (s) { if (s.value) used[s.value] = true; });
+                    Array.prototype.forEach.call(selects, function (s) {
+                        Array.prototype.forEach.call(s.options, function (o) { o.disabled = !!(o.value && used[o.value] && o.value !== s.value); });
+                    });
+                    var seats = 0, progs = 0;
+                    Array.prototype.forEach.call(rows.children, function (row) {
+                        var n = parseInt(row.querySelector('input').value, 10);
+                        if (row.querySelector('select').value) progs++;
+                        if (n > 0) seats += n;
+                    });
+                    document.getElementById('t-prog').textContent = progs;
+                    document.getElementById('t-seats').textContent = seats;
+                    return { progs: progs, seats: seats };
+                }
+                document.getElementById('add').addEventListener('click', function () {
+                    var row = rows.firstElementChild.cloneNode(true);
+                    row.querySelector('select').value = '';
+                    row.querySelector('input').value = '';
+                    rows.appendChild(row);
+                    renumber(); sync();
+                    row.querySelector('select').focus();
+                });
+                rows.addEventListener('click', function (e) {
+                    if (!e.target.classList.contains('x')) return;
+                    if (rows.children.length === 1) {
+                        rows.firstElementChild.querySelector('select').value = '';
+                        rows.firstElementChild.querySelector('input').value = '';
+                    } else {
+                        e.target.closest('.row').remove();
+                    }
+                    renumber(); sync();
+                });
+                rows.addEventListener('input', sync);
+                rows.addEventListener('change', sync);
+                form.addEventListener('submit', function (e) {
+                    if (form.dataset.ok) return;
+                    e.preventDefault();
+                    if (!form.checkValidity()) { form.reportValidity(); return; }
+                    var t = sync();
+                    document.getElementById('c-text').textContent = t.progs + ' programme' + (t.progs === 1 ? '' : 's') + ' with ' + t.seats + ' seats in total. You will not be able to change them afterwards.';
+                    dlg.showModal();
+                });
+                document.getElementById('c-back').addEventListener('click', function () { dlg.close(); });
+                document.getElementById('c-go').addEventListener('click', function () { form.dataset.ok = '1'; form.submit(); });
+                sync();
+            })();
+        </script>
+{% endblock %}

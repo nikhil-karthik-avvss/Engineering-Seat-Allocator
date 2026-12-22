@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html>{% load static %}
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -25,6 +25,7 @@
             background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%);
             color: #e5e9f2; padding: 56px 64px; display: flex; flex-direction: column; justify-content: space-between;
         }
+        .brand .mark { display: block; margin-bottom: 22px; }
         .brand .org { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #9fb0d0; }
         .brand h1 { font-size: 38px; line-height: 1.2; font-weight: 600; color: #fff; margin-top: 18px; max-width: 460px; }
         .brand p.lead { margin-top: 18px; max-width: 440px; color: #b8c4dc; font-size: 16px; line-height: 1.6; }
@@ -88,10 +89,12 @@
             .brand ol, .brand footer { display: none; }
         }
     </style>
+    {% include "_icons.html" %}
 </head>
 <body>
     <section class="brand">
         <div>
+            <img class="mark" src="{% static 'icons/favicon.svg' %}" alt="" width="52" height="52">
             <div class="org">Single-Window Counselling</div>
             <h1>Engineering Seat Allocator</h1>
             <p class="lead">A merit-based admission portal for students and institutes, from registration and document verification to rank-based seat allotment.</p>

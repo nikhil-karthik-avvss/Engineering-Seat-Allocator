@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html>{% load static %}
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -28,8 +28,9 @@
 
         /* Sidebar */
         aside { background: var(--ink); color: #c4d0e0; padding: 28px 0 24px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
-        .brand { font-family: var(--display); font-weight: 800; font-size: 20px; line-height: 1.15; color: #fff; padding: 0 28px 24px; letter-spacing: -.2px; }
-        .brand small { display: block; font-family: var(--body); font-weight: 400; font-size: 12.5px; color: #8fa3bd; margin-top: 6px; letter-spacing: 0; }
+        .brand { display: grid; grid-template-columns: 36px 1fr; column-gap: 12px; align-items: center; font-family: var(--display); font-weight: 800; font-size: 20px; line-height: 1.15; color: #fff; padding: 0 28px 24px; letter-spacing: -.2px; }
+        .brand img { width: 36px; height: 36px; grid-row: span 2; }
+        .brand small { display: block; grid-column: 2; font-family: var(--body); font-weight: 400; font-size: 12.5px; color: #8fa3bd; margin-top: 6px; letter-spacing: 0; }
         .group { padding: 10px 0; }
         .group h2 { font-size: 12.5px; font-weight: 500; color: #7f93ae; padding: 0 28px 6px; }
         aside nav a { display: block; padding: 8px 28px; font-size: 14.5px; border-left: 3px solid transparent; transition: background .15s, color .15s; }
@@ -66,10 +67,11 @@
         }
     </style>
     {% block extra_css %}{% endblock %}
+    {% include "_icons.html" %}
 </head>
 <body>
     <aside>
-        <div class="brand">Engineering Seat Allocator<small>{% block portal %}Student portal{% endblock %}</small></div>
+        <div class="brand"><img src="{% static 'icons/favicon.svg' %}" alt=""><span>Engineering Seat Allocator</span><small>{% block portal %}Student portal{% endblock %}</small></div>
 {% block nav %}
         <nav aria-label="Main">
             <div class="group">

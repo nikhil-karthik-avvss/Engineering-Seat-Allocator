@@ -1,122 +1,66 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Seat Matrix</title>
-    <style>
-        body {
-            font-family: 'Helvetica Neue', Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f4f4f9;
-            color: #333;
-        }
-        .navbar {
-            background-color: #4CAF50;
-            overflow: hidden;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-        .navbar a {
-            float: left;
-            display: block;
-            color: white;
-            text-align: center;
-            padding: 14px 20px;
-            text-decoration: none;
-            transition: background-color 0.3s ease;
-        }
-        .navbar a:hover {
-            background-color: #45a049;
-            color: white;
-        }
-        .container {
-            max-width: 900px;
-            margin: 20px auto;
-            background-color: white;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            border-radius: 10px;
-            padding: 20px;
-        }
-        .info-box {
-            border: 1px solid #ddd;
-            padding: 15px;
-            margin-bottom: 15px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            border-radius: 8px;
-            background-color: #fff;
-        }
-        .info-box p {
-            margin: 0;
-            color: #333;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 12px;
-            text-align: left;
-        }
-        th {
-            background-color: #4CAF50;
-            color: white;
-        }
-        tr:nth-child(even) {
-            background-color: #f2f2f2;
-        }
-        tr:hover {
-            background-color: #ddd;
-        }
-        @media screen and (max-width: 600px) {
-            .navbar a {
-                float: none;
-                display: block;
-                text-align: left;
-            }
-        }
-    </style>
-</head>
-<body>
-
-<div class="navbar">
-  <a href="{% url 'institute_home' %}">Home</a>
-  <a href="{% url 'profile' %}">Profile</a>
-  <a href="{% url 'view_crl_inst' %}">Common Rank List</a>
-  <a href="{% url 'seatmatrix_input' %}">Seat Matrix</a>
-  <a href="{% url 'view_allotment_inst' %}">Allotment Order</a>
-  <a href="{% url 'download_manual' %}">Manual</a>
-  <a href="{% url 'logout' %}">Log-out</a>
-</div>
-
-<div class="container">
-    <h1>Seat Matrix</h1>
-    <div class="info-box">
-        <p>The following table displays the available courses and their respective seat intakes.</p>
-    </div>
-    <table>
-        <thead>
-            <tr>
-                <th>Course</th>
-                <th>Seat Intake</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for course in all_courses %}
-            <tr>
-                <td>{{ course.Program }}</td>
-                <td>{{ course.Seats_Available }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
-
-</body>
-</html>
-
+{% extends "institute_base.html" %}
+{% block title %}Seat Matrix{% endblock %}
+{% block extra_css %}
+<style>
+    .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+    .total { text-align: right; }
+    .total .n { font-family: var(--display); font-weight: 800; font-size: clamp(56px, 8vw, 96px); line-height: .9; letter-spacing: -3px; }
+    .total p { margin-top: 8px; font-size: 14px; color: var(--ink-2); }
+    .notice { margin-bottom: 24px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 12px 16px; font-size: 14.5px; }
+    .notice.err { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .wrap { background: var(--sheet); border: 1px solid var(--line); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+    th { text-align: left; background: #eef2f7; font-weight: 600; font-size: 13.5px; color: var(--ink-2); padding: 12px 18px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+    tbody tr:last-child td { border-bottom: 0; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    td.num { font-weight: 600; }
+    .bar { width: 160px; height: 8px; background: #e8edf3; position: relative; }
+    .bar i { position: absolute; inset: 0 auto 0 0; background: var(--done); }
+    tfoot td { background: #f7f9fc; font-weight: 700; border-top: 1px solid var(--line); border-bottom: 0; }
+    .note { margin-top: 16px; font-size: 13.5px; color: var(--ink-2); max-width: 80ch; }
+    @media (max-width: 900px) { .total { text-align: left; } .fillcol { display: none; } }
+</style>
+{% endblock %}
+{% block page %}
+        <header class="head">
+            <div>
+                <h1 class="title">Seat Matrix</h1>
+                <p class="lead">The programmes {{ institute.College_Name }} offers and the seats in each.</p>
+            </div>
+            <div class="total">
+                <div class="n" aria-label="{{ seats }} seats">{{ seats }}</div>
+                <p>Seats across {{ rows|length }} programme{{ rows|length|pluralize }}</p>
+            </div>
+        </header>
+        <main>
+            {% for m in messages %}<div class="notice{% if m.tags == 'error' %} err{% endif %}" role="status">{{ m }}</div>{% endfor %}
+            <div class="wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Programme</th>
+                            <th class="num">Seat intake</th>
+                            {% if published %}<th class="fillcol">Filled</th><th class="num">Allotted</th>{% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in rows %}
+                        <tr>
+                            <td>{{ r.name }}</td>
+                            <td class="num">{{ r.seats }}</td>
+                            {% if published %}
+                            <td class="fillcol"><div class="bar" role="img" aria-label="{{ r.allotted }} of {{ r.seats }} seats filled"><i style="width: {{ r.pct }}%"></i></div></td>
+                            <td class="num">{{ r.allotted }} / {{ r.seats }}</td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr><td>Total</td><td class="num">{{ seats }}</td>{% if published %}<td class="fillcol"></td><td class="num">{{ allotted }} / {{ seats }}</td>{% endif %}</tr>
+                    </tfoot>
+                </table>
+            </div>
+            <p class="note">The seat matrix can be submitted only once, so it cannot be edited here. Contact the counselling administrator if a figure is wrong.</p>
+        </main>
+{% endblock %}
