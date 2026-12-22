@@ -46,21 +46,13 @@ def institute_home(request):
     order = ['registration', 'commonRankList', 'seatMatrix', 'choiceFilling', 'seatAllotment', 'admission']
     done = sum(1 for k in order if data[k] == 'completed')
 
-    matrix = list(SeatMatrix.objects.filter(College_ID=institute.College_ID).order_by('Program'))
     published = setv.Show_Allotted == 1
     allotted = Student.objects.filter(Allotted_College=institute.College_Name)
-    by_program = {}
-    if published:
-        for row in allotted.values('Allotted_Course').annotate(n=Count('Student_ID')):
-            by_program[row['Allotted_Course']] = row['n']
-    # Seats_Available counts seats still open, so once seats are allotted the intake is open seats plus allotted students
-    programmes = [{'name': r.Program, 'allotted': by_program.get(r.Program, 0), 'seats': r.Seats_Available + by_program.get(r.Program, 0)} for r in matrix]
+    programmes = programme_rows(institute, published)
     seats = sum(p['seats'] for p in programmes)
     filled = sum(p['allotted'] for p in programmes)
-    for p in programmes:
-        p['pct'] = round(100 * min(p['allotted'], p['seats']) / p['seats']) if p['seats'] else 0
     stats = {
-        'programmes': len(matrix), 'seats': seats, 'ranked': RankList.objects.count(),
+        'programmes': len(programmes), 'seats': seats, 'ranked': RankList.objects.count(),
         'allotted': filled if published else None,
         'accepted': allotted.filter(Allot_Stat__in=(2, 3)).count() if published else None,
         'open': max(seats - filled, 0) if published else None,
@@ -83,114 +75,69 @@ def profile(request):
     })
 
 
+def programme_rows(institute, published):
+    """The college's seat matrix as rows. Seats_Available counts seats still open, so once seats have
+    been allotted the intake is open seats plus the students holding a seat in that programme."""
+    held = {}
+    if published:
+        for row in Student.objects.filter(Allotted_College=institute.College_Name).values('Allotted_Course').annotate(n=Count('Student_ID')):
+            held[row['Allotted_Course']] = row['n']
+    rows = []
+    for r in SeatMatrix.objects.filter(College_ID=institute.College_ID).order_by('Program'):
+        n = held.get(r.Program, 0)
+        seats = r.Seats_Available + n
+        rows.append({'name': r.Program, 'seats': seats, 'allotted': n, 'pct': round(100 * min(n, seats) / seats) if seats else 0})
+    return rows
+
+
 @institute_required
 def seatmatrix_success(request):
-    c_id = request.session.get('c_id')
-    sm = SeatMatrix.objects.filter(College_ID=c_id)
-    return render(request,"seatmatrix_success.html",{'all_courses':sm})
+    institute = Institute.objects.get(College_ID=request.session['uname'])
+    published = Set.objects.first().Show_Allotted == 1
+    rows = programme_rows(institute, published)
+    if not rows:
+        return redirect('seatmatrix_input')
+    return render(request, 'seatmatrix_success.html', {
+        'institute': institute, 'rows': rows, 'published': published,
+        'seats': sum(r['seats'] for r in rows), 'allotted': sum(r['allotted'] for r in rows),
+    })
+
 
 @institute_required
 def seatmatrix_input(request):
-    if(request.method == "POST"):
-        c_id = request.session.get('c_id')
-        clg_name = request.session.get('clg_name')
+    institute = Institute.objects.get(College_ID=request.session['uname'])
+    # The matrix is submitted once; after that the page only shows it
+    if SeatMatrix.objects.filter(College_ID=institute.College_ID).exists():
+        if request.method == 'POST':
+            messages.error(request, 'Your seat matrix was already submitted and cannot be changed.')
+        return redirect('seatmatrix_success')
+
+    valid = [name for name, _ in SeatMatrix.PROGRAM_CHOICES]
+    rows, error = [], None
+    if request.method == 'POST':
         # The form posts numbered pairs: course1/seat_intake1, course2/seat_intake2, ...
-        for key, course in request.POST.items():
-            if key.startswith('course') and key[6:].isdigit() and course:
-                intake = request.POST.get('seat_intake' + key[6:], '0')
-                sm = SeatMatrix(College_ID=c_id, College_Name=clg_name, Program=course, Seats_Available=max(int(intake or 0), 0))
-                sm.save()
-
-        sm = SeatMatrix.objects.filter(College_ID=c_id)
-        return render(request,"seatmatrix_success.html",{'all_courses':sm})
-        
-    c_id = request.session.get('c_id')
-    sm = SeatMatrix.objects.filter(College_ID=c_id)
-    if(sm):
-        return render(request,"seatmatrix_success.html",{'all_courses':sm})
-    courses = [
-    'B.E. Computer Science and Engineering',
-    'B.Tech. Computer Science and Engineering',
-    'B.E. Information Technology',
-    'B.Tech. Information Technology',
-    'B.E. Artificial Intelligence and Machine Learning',
-    'B.Tech. Artificial Intelligence and Machine Learning',
-    'B.E. Data Science and Analytics',
-    'B.Tech. Data Science and Analytics',
-    'B.E. Cybersecurity',
-    'B.Tech. Cybersecurity',
-    'B.E. Electronics and Communication Engineering',
-    'B.Tech. Electronics and Communication Engineering',
-    'B.E. Robotics and Automation',
-    'B.Tech. Robotics and Automation',
-    'B.E. Biotechnology',
-    'B.Tech. Biotechnology',
-    'B.E. Nanotechnology',
-    'B.Tech. Nanotechnology',
-    'B.E. Renewable Energy Engineering',
-    'B.Tech. Renewable Energy Engineering',
-    'B.E. Aerospace Engineering',
-    'B.Tech. Aerospace Engineering',
-    'B.E. Gaming Technology',
-    'B.Tech. Gaming Technology',
-    'B.E. Mobile Application Development',
-    'B.Tech. Mobile Application Development',
-    'B.E. Augmented Reality and Virtual Reality',
-    'B.Tech. Augmented Reality and Virtual Reality',
-    'B.E. Internet of Things (IoT)',
-    'B.Tech. Internet of Things (IoT)',
-    'B.E. Biomedical Engineering',
-    'B.Tech. Biomedical Engineering',
-    'B.E. Environmental Engineering',
-    'B.Tech. Environmental Engineering',
-    'B.E. Petroleum Engineering',
-    'B.Tech. Petroleum Engineering',
-    'B.E. Mining Engineering',
-    'B.Tech. Mining Engineering',
-    'B.E. Nuclear Engineering',
-    'B.Tech. Nuclear Engineering',
-    'B.E. Software Engineering',
-    'B.Tech. Software Engineering',
-    'B.E. Systems Engineering',
-    'B.Tech. Systems Engineering',
-    'B.E. Telecommunication Engineering',
-    'B.Tech. Telecommunication Engineering',
-    'B.E. Instrumentation Engineering',
-    'B.Tech. Instrumentation Engineering',
-    'B.E. Power Engineering',
-    'B.Tech. Power Engineering',
-    'B.E. Civil Engineering',
-    'B.Tech. Civil Engineering',
-    'B.E. Electrical and Electronics Engineering',
-    'B.Tech. Electrical and Electronics Engineering',
-    'B.E. Mechanical Engineering',
-    'B.Tech. Mechanical Engineering',
-    'B.E. Industrial Engineering',
-    'B.Tech. Industrial Engineering',
-    'B.E. Electronics and Instrumentation Engineering',
-    'B.Tech. Electronics and Instrumentation Engineering',
-    'B.E. Chemical Engineering',
-    'B.Tech. Chemical Engineering',
-    'B.E. Textile Engineering',
-    'B.Tech. Textile Engineering',
-    'B.E. Agricultural Engineering',
-    'B.Tech. Agricultural Engineering',
-    'B.E. Food Technology',
-    'B.Tech. Food Technology',
-    'B.E. Marine Engineering',
-    'B.Tech. Marine Engineering',
-    'B.E. Nuclear Engineering',
-    'B.Tech. Nuclear Engineering',
-    'B.E. Telecommunication Engineering',
-    'B.Tech. Telecommunication Engineering',
-    'B.E. Instrumentation Engineering',
-    'B.Tech. Instrumentation Engineering',
-    'B.E. Power Engineering',
-    'B.Tech. Power Engineering'
-]
-
-    courses = list(dict.fromkeys(courses))
-    return render(request,"seat_matrix_get.html",{'courses':courses})
+        seen = set()
+        for key in sorted((k for k in request.POST if k.startswith('course') and k[6:].isdigit()), key=lambda k: int(k[6:])):
+            course = request.POST[key]
+            raw = request.POST.get('seat_intake' + key[6:], '').strip()
+            if not course and not raw:
+                continue
+            rows.append({'course': course, 'intake': raw})
+            if course not in valid:
+                error = 'Choose a programme from the list for every row.'
+            elif course in seen:
+                error = course + ' is listed twice. Keep one row per programme.'
+            elif not raw.isdigit() or int(raw) < 1:
+                error = 'Enter the seat intake for ' + course + ' as a whole number of at least 1.'
+            seen.add(course)
+        if not rows:
+            error = 'Add at least one programme with its seat intake.'
+        if error is None:
+            SeatMatrix.objects.bulk_create([SeatMatrix(College_ID=institute.College_ID, College_Name=institute.College_Name,
+                                                       Program=r['course'], Seats_Available=int(r['intake'])) for r in rows])
+            messages.success(request, 'Seat matrix submitted. It is now final.')
+            return redirect('seatmatrix_success')
+    return render(request, 'seat_matrix_get.html', {'institute': institute, 'courses': valid, 'rows': rows or [{'course': '', 'intake': ''}], 'error': error})
 
 @institute_required
 def view_crl_inst(request):
@@ -206,16 +153,27 @@ def logout(request):
     messages.success(request, 'You have been signed out.')
     return redirect('index')
 
+STATUS_LABELS = {1: ('waiting', 'Awaiting response'), 2: ('accepted', 'Accepted'), 3: ('upward', 'Accepted, wants to move up')}
+
 @institute_required
 def view_allotment_inst(request):
-    
     setv = Set.objects.first()
-    if(setv.Show_Allotted==1):
-        clg_name = request.session.get('clg_name')
-        students = Student.objects.filter(Allotted_College=clg_name)
-        return render(request,'show_allotment_inst.html',{'students':students})
-    else:
-        return render(request,'deny_allotment_inst.html')
+    if setv.Show_Allotted != 1:
+        return render(request, 'deny_allotment_inst.html')
+    institute = Institute.objects.get(College_ID=request.session['uname'])
+    final = setv.ReAllot == 1
+    students = []
+    for st in Student.objects.filter(Allotted_College=institute.College_Name).order_by('Rank', 'Student_ID'):
+        key, label = STATUS_LABELS.get(st.Allot_Stat, ('waiting', 'Awaiting response'))
+        if final and key == 'upward':
+            key, label = 'accepted', 'Accepted'  # round 2 has already moved them up
+        students.append({'id': st.Student_ID, 'name': st.Name, 'rank': st.Rank, 'cut': st.Cut_Off_Marks,
+                         'programme': st.Allotted_Course, 'status': key, 'label': label})
+    counts = {k: sum(1 for x in students if x['status'] == k) for k in ('waiting', 'accepted', 'upward')}
+    return render(request, 'show_allotment_inst.html', {
+        'institute': institute, 'students': students, 'final': final, 'counts': counts,
+        'programmes': sorted({x['programme'] for x in students}),
+    })
 
 @institute_required
 def download_manual(request):

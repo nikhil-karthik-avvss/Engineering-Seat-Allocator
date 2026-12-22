@@ -1,103 +1,129 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Allotment List</title>
-  <style>
-    body {
-      font-family: 'Helvetica Neue', Arial, sans-serif;
-      margin: 0;
-      padding: 0;
-      background-color: #f4f4f9;
-      color: #333;
-    }
-    .navbar {
-      background-color: #4CAF50;
-      overflow: hidden;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    }
-    .navbar a {
-      float: left;
-      display: block;
-      color: white;
-      text-align: center;
-      padding: 14px 20px;
-      text-decoration: none;
-      transition: background-color 0.3s ease;
-    }
-    .navbar a:hover {
-      background-color: #45a049;
-      color: white;
-    }
-    .container {
-      max-width: 900px;
-      margin: 20px auto;
-      padding: 20px;
-      background-color: white;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      border-radius: 10px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 20px;
-    }
-    th, td {
-      padding: 12px;
-      text-align: left;
-      border-bottom: 1px solid #ddd;
-    }
-    th {
-      background-color: #4CAF50;
-      color: white;
-    }
-    tr:hover {
-      background-color: #f2f2f2;
-    }
-    @media screen and (max-width: 600px) {
-      .navbar a {
-        float: none;
-        display: block;
-        text-align: left;
-      }
-    }
-  </style>
-</head>
-<body>
+{% extends "institute_base.html" %}
+{% block title %}Allotment Order{% endblock %}
+{% block extra_css %}
+<style>
+    .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+    .total { text-align: right; }
+    .total .n { font-family: var(--display); font-weight: 800; font-size: clamp(56px, 8vw, 96px); line-height: .9; letter-spacing: -3px; }
+    .total p { margin-top: 8px; font-size: 14px; color: var(--ink-2); }
+    .tag { display: inline-block; margin-left: 8px; font-size: 12.5px; font-weight: 600; border: 1px solid; border-radius: 3px; padding: 1px 8px; vertical-align: 2px; }
+    .tag.r1 { color: var(--now); border-color: #f4c3a6; background: #fff4ec; }
+    .tag.final { color: var(--done); border-color: #99d5cf; background: #f0fdfa; }
 
-<div class="navbar">
-  <a href="{% url 'institute_home' %}">Home</a>
-  <a href="{% url 'profile' %}">Profile</a>
-  <a href="{% url 'view_crl_inst' %}">Common Rank List</a>
-  <a href="{% url 'seatmatrix_input' %}">Seat Matrix</a>
-  <a href="{% url 'view_allotment_inst' %}">Allotment Order</a>
-  <a href="{% url 'download_manual' %}">Manual</a>
-  <a href="{% url 'logout' %}">Log-out</a>
-</div>
+    .snap { display: grid; grid-template-columns: repeat({% if final %}2{% else %}3{% endif %}, 1fr); background: var(--sheet); border: 1px solid var(--line); margin-bottom: 24px; }
+    .snap div { padding: 16px 22px; border-left: 1px solid var(--line); }
+    .snap div:first-child { border-left: 0; }
+    .snap strong { display: block; font-family: var(--display); font-size: 28px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; }
+    .snap span { font-size: 13.5px; color: var(--ink-2); }
 
-<div class="container">
-  <h1>Allotment List</h1>
-  <table>
-    <thead>
-      <tr>
-        <th>Student ID</th>
-        <th>Student Name</th>
-        <th>Program</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for student in students %}
-      <tr>
-        <td>{{ student.Student_ID }}</td>
-        <td>{{ student.Name }}</td>
-        <td>{{ student.Allotted_Course }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
+    .tools { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    .filters { display: flex; gap: 12px; flex: 1; flex-wrap: wrap; }
+    .search { flex: 1; min-width: 220px; max-width: 380px; }
+    input[type=search], select { width: 100%; padding: 11px 14px; font: inherit; font-size: 15px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); }
+    select { width: auto; max-width: 100%; }
+    input:focus, select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(31,79,216,.15); }
+    .count { font-size: 14px; color: var(--ink-2); }
 
-</body>
-</html>
+    .wrap { background: var(--sheet); border: 1px solid var(--line); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+    th { background: #eef2f7; text-align: left; font-weight: 600; font-size: 13.5px; color: var(--ink-2); padding: 12px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #f7f9fc; }
+    td.rk { font-family: var(--display); font-weight: 800; font-size: 17px; width: 70px; }
+    td.nm { font-weight: 500; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .st { display: inline-block; font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .st.accepted { color: var(--done); }
+    .st.upward { color: var(--blue); }
+    .st.waiting { color: var(--ink-2); font-weight: 500; }
+    .none { display: none; padding: 40px 16px; text-align: center; color: var(--ink-2); }
+    .empty { background: var(--sheet); border: 1px solid var(--line); padding: 28px 30px; color: var(--ink-2); max-width: 640px; }
+    .note { margin-top: 16px; font-size: 13.5px; color: var(--ink-2); max-width: 80ch; }
+    @media (max-width: 900px) { .total { text-align: left; } .hide-s { display: none; } .snap { grid-template-columns: 1fr; } .snap div { border-left: 0; border-top: 1px solid var(--line); } .snap div:first-child { border-top: 0; } }
+</style>
+{% endblock %}
+{% block page %}
+        <header class="head">
+            <div>
+                <h1 class="title">Allotment Order</h1>
+                <p class="lead">Students allotted a seat at {{ institute.College_Name }}.
+                    <span class="tag {% if final %}final{% else %}r1{% endif %}">{% if final %}Final: round 2 published{% else %}Round 1: may change in round 2{% endif %}</span></p>
+            </div>
+            <div class="total">
+                <div class="n" aria-label="{{ students|length }} students allotted">{{ students|length }}</div>
+                <p>Student{{ students|length|pluralize }} allotted</p>
+            </div>
+        </header>
+        <main>
+            {% if students %}
+            <div class="snap" aria-label="Responses so far">
+                <div><strong>{{ counts.accepted }}</strong><span>Accepted</span></div>
+                {% if not final %}<div><strong>{{ counts.upward }}</strong><span>Accepted, wants to move up</span></div>{% endif %}
+                <div><strong>{{ counts.waiting }}</strong><span>Awaiting response</span></div>
+            </div>
 
+            <div class="tools">
+                <div class="filters">
+                    <div class="search"><input type="search" id="q" placeholder="Search by name or student ID" aria-label="Search the allotment order" autocomplete="off"></div>
+                    <select id="prog" aria-label="Filter by programme">
+                        <option value="">All programmes</option>
+                        {% for p in programmes %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="count" id="count" aria-live="polite"></div>
+            </div>
+
+            <div class="wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Programme</th>
+                            <th class="num hide-s">Cut-off</th>
+                            <th>Response</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rows">
+                        {% for s in students %}
+                        <tr data-prog="{{ s.programme }}">
+                            <td class="rk">{{ s.rank }}</td>
+                            <td>{{ s.id }}</td>
+                            <td class="nm">{{ s.name }}</td>
+                            <td>{{ s.programme }}</td>
+                            <td class="num hide-s">{{ s.cut|floatformat:"-2" }}</td>
+                            <td><span class="st {{ s.status }}">{{ s.label }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="none" id="none">No student matches.</div>
+            </div>
+            <p class="note">{% if final %}Round 2 is published, so this list is final.{% else %}Students can accept, decline or ask to move up during round 1. Round 2 moves students who asked for a better seat, so a round 1 list can still change.{% endif %}</p>
+            {% else %}
+            <div class="empty">No student has been allotted a seat at your college in this round.</div>
+            {% endif %}
+        </main>
+        <script>
+            (function () {
+                var rows = Array.prototype.slice.call(document.querySelectorAll('#rows tr'));
+                if (!rows.length) return;
+                var q = document.getElementById('q'), prog = document.getElementById('prog'), count = document.getElementById('count'), none = document.getElementById('none');
+                function update() {
+                    var term = q.value.trim().toLowerCase(), p = prog.value, shown = 0;
+                    rows.forEach(function (r) {
+                        var hit = (!term || r.textContent.toLowerCase().indexOf(term) !== -1) && (!p || r.getAttribute('data-prog') === p);
+                        r.style.display = hit ? '' : 'none';
+                        if (hit) shown++;
+                    });
+                    count.textContent = (term || p) ? shown + ' of ' + rows.length + ' shown' : rows.length + ' students';
+                    none.style.display = shown ? 'none' : 'block';
+                }
+                q.addEventListener('input', update);
+                prog.addEventListener('change', update);
+                update();
+            })();
+        </script>
+{% endblock %}
