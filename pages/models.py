@@ -1,3 +1,4 @@
+from django.contrib.auth.hashers import check_password, identify_hasher, make_password
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from datetime import datetime
@@ -49,12 +50,32 @@ def validate_cutoff(value):
     if value < 0 or value > 200:
         raise ValueError("Cut-off marks should be between 0 and 200.")
 
-class Institute(models.Model):
+class PasswordMixin(models.Model):
+    """Passwords are stored only as salted hashes. Use set_password() and check_password(); anything that
+    still assigns a plain value to Password (an admin edit, a script) is hashed when the row is saved."""
+    class Meta:
+        abstract = True
+
+    def set_password(self, raw):
+        self.Password = make_password(raw)
+
+    def check_password(self, raw):
+        return check_password(raw, self.Password)
+
+    def save(self, *args, **kwargs):
+        try:
+            identify_hasher(self.Password)
+        except ValueError:
+            self.set_password(self.Password)
+        super().save(*args, **kwargs)
+
+
+class Institute(PasswordMixin):
     College_ID = models.AutoField(primary_key=True)
     College_Image_URL = models.URLField()
     College_Name = models.CharField(max_length=100)
     Address = models.TextField()
-    Password = models.CharField(max_length=50)  # Adjust max_length as needed
+    Password = models.CharField(max_length=128)  # holds a hash, never the plain password
     Administrator_Name = models.CharField(max_length=70)  # Adjust max_length as needed
     Email_ID = models.EmailField()
     Contact_Number = models.CharField(max_length=10)# Adjust max_length as needed
@@ -173,12 +194,12 @@ class SeatMatrix(models.Model):
         unique_together = ('College_ID', 'Program')
     '''
 
-class Student(models.Model):
+class Student(PasswordMixin):
     def get_student_id():
         return generate_student_id()
     Allow_Login = models.IntegerField()
     Email_ID = models.EmailField()
-    Password = models.CharField(max_length=50)
+    Password = models.CharField(max_length=128)  # holds a hash, never the plain password
     Student_ID = models.IntegerField(primary_key=True, default=get_student_id)
     Name = models.CharField(max_length=100)
     DOB = models.DateField()

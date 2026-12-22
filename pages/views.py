@@ -6,6 +6,7 @@ from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from .models import Student, Institute, RankList, Set, Aadhar, MarkSheets, Serv_Files
+from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth import authenticate, login as auth_login
 import cv2
 import numpy as np
@@ -143,7 +144,7 @@ def register_db(request):
     else:
         maths=physics=chemistry=cutoff=0
         flag=0
-    stud_user = Student(Allow_Login=flag,Email_ID = email, Password = password, Name = name, DOB = dob, Address = address, Fathers_Name = father_name, Mothers_Name = mother_name, Aadhar_Card = aadhar, School_Name12th = school12th, Board_12th = board12th, Certificate_12th = certificate12th, Maths_Marks = maths, Physics_Marks = physics, Chemistry_Marks = chemistry, Cut_Off_Marks = cutoff, School_Name10th = school10th, Board_10th = board10th, Certificate_10th = certificate10th, TC = tc, Passport_Photo = photo, tenth_year = year10th, twelfth_year = year12th)
+    stud_user = Student(Allow_Login=flag,Email_ID = email, Password = make_password(password), Name = name, DOB = dob, Address = address, Fathers_Name = father_name, Mothers_Name = mother_name, Aadhar_Card = aadhar, School_Name12th = school12th, Board_12th = board12th, Certificate_12th = certificate12th, Maths_Marks = maths, Physics_Marks = physics, Chemistry_Marks = chemistry, Cut_Off_Marks = cutoff, School_Name10th = school10th, Board_10th = board10th, Certificate_10th = certificate10th, TC = tc, Passport_Photo = photo, tenth_year = year10th, twelfth_year = year12th)
     stud_user.save()
     for key in ('reg_email', 'reg_verified'):
         request.session.pop(key, None)
@@ -157,8 +158,8 @@ def login(request):
     pasw = request.POST.get('password', '')
 
     if uname.isdigit():
-        student = Student.objects.filter(Student_ID=uname, Password=pasw).first()
-        if student is not None:
+        student = Student.objects.filter(Student_ID=uname).first()
+        if student is not None and student.check_password(pasw):
             if student.Allow_Login == 0:
                 return render(request, 'blocked_login.html')
             request.session.flush()
@@ -166,8 +167,8 @@ def login(request):
             request.session['uname'] = student.Student_ID
             return redirect('home')
 
-        institute = Institute.objects.filter(College_ID=uname, Password=pasw).first()
-        if institute is not None:
+        institute = Institute.objects.filter(College_ID=uname).first()
+        if institute is not None and institute.check_password(pasw):
             request.session.flush()
             request.session['role'] = 'institute'
             request.session['uname'] = institute.College_ID
@@ -213,7 +214,7 @@ def reset_password(request):
     emaile = request.session.get('emaile')
     if otpg is not None and otpe.isdigit() and int(otpe) == otpg:
         obj = Student.objects.get(Email_ID = emaile)
-        obj.Password = pasw
+        obj.set_password(pasw)
         obj.save()
         del request.session['otpg']
         return render(request,'password_successful.html')

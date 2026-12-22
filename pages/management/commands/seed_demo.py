@@ -14,6 +14,7 @@ from pathlib import Path
 import qrcode
 from PIL import Image, ImageDraw, ImageFont
 from django.conf import settings
+from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
@@ -25,6 +26,9 @@ from pages.models import (Aadhar, ChoiceListTable, Institute, MarkSheets, Previo
 
 STUDENT_PASSWORD = 'student123'
 INSTITUTE_PASSWORD = 'college123'
+# Hashing is slow on purpose, so hash each demo password once and share it between the demo accounts
+STUDENT_HASH = make_password(STUDENT_PASSWORD)
+INSTITUTE_HASH = make_password(INSTITUTE_PASSWORD)
 ADMIN_USER, ADMIN_PASSWORD = 'admin', 'admin123'
 YEAR_12 = date.today().year
 DEMO_DOCS_DIR = Path(settings.BASE_DIR) / 'demo_docs'
@@ -204,7 +208,7 @@ class Command(BaseCommand):
             inst = Institute.objects.create(
                 College_ID=idx + 1,  # fixed IDs so college logins are always 1..8
                 College_Image_URL='/static/images/' + ('classrom.png', 'classroom2.png', 'classroom3.png', 'classroom4.png')[idx % 4],
-                College_Name=name, Address=address, Password=INSTITUTE_PASSWORD, Administrator_Name=admin,
+                College_Name=name, Address=address, Password=INSTITUTE_HASH, Administrator_Name=admin,
                 Email_ID=f'admissions@{name.split()[0].lower()}.edu.in', Contact_Number=f'9{rng.randint(100000000, 999999999)}',
                 Tution_Fee=fee, Hostel_Fee_min=fee // 2, Hostel_Fee_max=fee // 2 + 40000, Bus_Fee=rng.choice([25000, 30000, 35000]),
                 Mand_Bus=bus, Mess_Inc=mess, Web=f'https://www.{name.split()[0].lower()}.edu.in', Flag=1)
@@ -269,7 +273,7 @@ class Command(BaseCommand):
             slug = SEED_PREFIX + p['name'].replace(' ', '_').lower()
             stud = Student(
                 Allow_Login=1 if ok else 0, Email_ID=f'{p["name"].split()[0].lower()}{n + 1}@example.com',
-                Password=STUDENT_PASSWORD, Name=p['name'], DOB=p['dob'], Address=p['address'],
+                Password=STUDENT_HASH, Name=p['name'], DOB=p['dob'], Address=p['address'],
                 Fathers_Name=p['father'], Mothers_Name=p['mother'], School_Name12th=r['school'], Board_12th=r['board'],
                 Maths_Marks=r['m'] if ok else 0, Physics_Marks=r['p'] if ok else 0,
                 Chemistry_Marks=r['c'] if ok else 0, Cut_Off_Marks=r['cutoff'] if ok else 0,
